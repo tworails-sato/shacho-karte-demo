@@ -508,8 +508,6 @@ export default function HomePage() {
       <section className="sec bg" id="after-follow">
         <div className="sec-in">
           <div className="eyebrow">社長カルテ</div>
-          <h2 className="sec-ttl">決めたことが、なぜ進まないのか。</h2>
-          <p className="sec-desc">やるべきことは分かっている。それでも毎月、後回しになる。理由は、社長の意志が弱いからではありません。</p>
           <div className="after-grid">
             <div className="after-card">
               <div className="after-num">01</div>
@@ -580,7 +578,8 @@ export default function HomePage() {
           </div>
           <div className="mx-auto mt-8 max-w-[760px] rounded-2xl border-2 border-[var(--mint)] bg-[var(--paper)] p-6 text-center sm:p-8">
             <p className="serif text-2xl font-bold">月額 7万円（税別）</p>
-            <p className="mt-3">初期費用はかかりません。月ごとの更新なので、初月からいつでもおやめいただけます。</p>
+            <p className="mt-2 font-bold">1サイクル＝3か月</p>
+            <p className="mt-3">※3か月を1サイクルとしてお申し込みいただきます（お支払いは毎月）。初期費用はかかりません。3か月目の診断の受け直しで変化を確かめ、次のサイクルに進むかをお決めいただけます。</p>
             <p className="after-p mt-3">無料診断のあとの個別解説（30分・無料）で、取り組むテーマを一緒に整理します。続けたい方だけ、そこからお申し込みいただけます。</p>
           </div>
           <div className="mt-8 text-center">
@@ -603,7 +602,7 @@ export default function HomePage() {
             <div className="faq-item"><div className="faq-q">社長以外でも受検は可能ですか？</div><div className="faq-a">可能です。ただし経営者専用の設問が中心となりますので、精度の高い結果をお返しするのが難しい場合がございます。</div></div>
             <div className="faq-item"><div className="faq-q">忙しくて時間がとれないのですが、どれくらいかかりますか？</div><div className="faq-a">診断自体は選択式のため、5分程度で完了します。また、途中保存も可能です。</div></div>
             <div className="faq-item"><div className="faq-q">自分の顧客や知り合いに紹介したいのですが、大丈夫ですか？</div><div className="faq-a">はい、可能です。ご自身のビジネスに活用したいという場合は、<a href="#partner" style={{ color: "var(--mint-deep)", fontWeight: 700 }}>社長カルテ Partners</a> もあわせてご覧ください。</div></div>
-            <div className="faq-item"><div className="faq-q">診断のあとも続けて使う場合、費用はかかりますか？</div><div className="faq-a">継続サービス「社長カルテ」は月額7万円（税別）です。初期費用はかかりません。月ごとの更新なので、初月からいつでもおやめいただけます。お申し込みは、無料診断のあとの個別解説（30分・無料）でテーマを整理してから、続けたい方だけです。</div></div>
+            <div className="faq-item"><div className="faq-q">診断のあとも続けて使う場合、費用はかかりますか？</div><div className="faq-a">継続サービス「社長カルテ」は月額7万円（税別）で、初期費用はかかりません。3か月を1サイクルとしてお申し込みいただき、お支払いは毎月です。3か月目の再診断後に、次のサイクルに進むかをお決めいただけます。お申し込みは、無料診断のあとの個別解説（30分・無料）でテーマを整理してから、続けたい方だけです。</div></div>
           </div>
         </div>
       </section>
