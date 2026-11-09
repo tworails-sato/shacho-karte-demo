@@ -570,6 +570,7 @@ export default function HomePage() {
               <div className="after-num">02</div>
               <h3 className="after-h">社長専用ダッシュボード</h3>
               <p className="after-p">決めたこと・期日・進み具合が一枚で分かります。社長の作業は、見ることだけです。</p>
+              <a className="service-link mt-3 inline-block text-sm" href="/dashboard-sample.html" target="_blank" rel="noopener">画面の見本を見る ↗</a>
             </div>
             <div className="after-card">
               <div className="after-num">03</div>

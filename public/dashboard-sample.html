@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>社長カルテ ダッシュボード見本</title>
+<style>
+:root{--ink:#0D1B2A;--sub:#5B6B7A;--accent:#2BB488;--btn:#3ECF9E;--bg:#F5F8FA;--line:#E7EDF2;--navy1:#0A1622;--navy2:#1C3A52;--warn:#E8833A;--warnbg:#FDF1E7;--done:#2BB488;--donebg:#E6F7F0;--wip:#2F6FB0;--wipbg:#E8F0F9;--todo:#8A97A4;--todobg:#EEF1F4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7;font-size:14.5px}
+.memo{background:#fff8d6;border-bottom:1px solid #eedc8a;font-size:12.5px;color:#5a4a00;padding:8px 16px;text-align:center}
+header{background:linear-gradient(160deg,var(--navy1),var(--navy2));color:#fff;padding:20px 16px}
+.hin{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+.brand{font-size:12px;letter-spacing:.12em;color:var(--btn);font-weight:700}
+.co{font-size:22px;font-weight:700;margin-top:2px}
+.next{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 14px;font-size:13px}
+.next b{font-size:16px;display:block}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.span2{grid-column:1/-1}
+.lbl{font-size:12px;letter-spacing:.1em;color:var(--accent);font-weight:700;margin-bottom:6px}
+h2{font-size:18px;margin:0 0 4px;line-height:1.5}
+.sub{color:var(--sub);font-size:13px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--btn);border-radius:99px}
+.focus{border:2px solid var(--btn);background:linear-gradient(0deg,#fff,#F2FCF8)}
+.focus h2{font-size:20px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.c-done{background:var(--donebg);color:#16825F}
+.c-wip{background:var(--wipbg);color:var(--wip)}
+.c-todo{background:var(--todobg);color:#5B6B7A}
+.c-warn{background:var(--warnbg);color:#B65A17}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--sub);font-weight:600;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.tscroll{overflow-x:auto}
+.theme{margin:12px 0}
+.theme .row{display:flex;justify-content:space-between;font-size:13.5px}
+.dual{position:relative;height:10px;background:var(--line);border-radius:99px;margin-top:6px}
+.dual .now{position:absolute;left:0;top:0;bottom:0;background:var(--btn);border-radius:99px}
+.dual .goal{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
+.legend{font-size:12px;color:var(--sub);margin-top:4px}
+.log{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.log .item{position:relative;margin-bottom:16px}
+.log .item:before{content:"";position:absolute;left:-23px;top:6px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+.log .m{font-weight:700}
+.log p{margin:2px 0 0;color:var(--sub);font-size:13.5px}
+.big{font-size:28px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.kpi{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.kpi .n{font-size:22px;font-weight:700}
+.kpi .t{font-size:12px;color:var(--sub)}
+.kpi.w .n{color:#B65A17}
+</style>
+</head>
+<body>
+<div class="memo">社長専用ダッシュボードの画面見本です。会社名・数値はすべて架空です。入力は担当者が行うので、社長は見るだけです。</div>
+
+<header><div class="hin">
+<div><div class="brand">社長カルテ　DASHBOARD</div><div class="co">サンプル株式会社　様</div><div style="font-size:13px;color:#c9d6e2">開始 2026年12月　／　社員7名</div></div>
+<div class="next"><span>次回の進捗確認</span><b>1月12日（火）10:00</b></div>
+</div></header>
+
+<main>
+
+<!-- ゴール -->
+<section class="card span2">
+<div class="lbl">3か月のゴール（〜2月末）</div>
+<h2>社長が商談に出なくても、月4件の新規商談が回る状態をつくる</h2>
+<div class="bar"><i style="width:40%"></i></div>
+<div class="sub">進み具合 40%　／　決めたこと5つのうち 2つ完了</div>
+</section>
+
+<!-- 今月の1つ -->
+<section class="card focus">
+<div class="lbl">今月これだけは進める</div>
+<h2>営業トークの型を書き出し、社員Aさんを商談に1件同行させる</h2>
+<div class="meta"><span class="chip c-wip">進行中</span><span class="chip c-todo">期日 1月10日</span><span class="chip c-warn">前月から持ち越し 1回</span></div>
+<p class="sub" style="margin:12px 0 0">前回の確認で決めたこと：「年末の繁忙で書き出しが止まった。まず箇条書き10行でよい」</p>
+</section>
+
+<!-- 数字で見る -->
+<section class="card">
+<div class="lbl">ひと目で見る</div>
+<div class="kpis">
+<div class="kpi"><div class="n">2</div><div class="t">完了</div></div>
+<div class="kpi"><div class="n">2</div><div class="t">進行中</div></div>
+<div class="kpi w"><div class="n">1</div><div class="t">持ち越し中</div></div>
+</div>
+<p class="sub" style="margin:12px 0 0">次の診断（受け直し）：<b style="color:var(--ink)">2月下旬</b>　あと7週</p>
+</section>
+
+<!-- 決めたこと一覧 -->
+<section class="card span2">
+<div class="lbl">決めたこと一覧</div>
+<div class="tscroll">
+<table>
+<tr><th>決めたこと</th><th>期日</th><th>状態</th><th>持ち越し</th></tr>
+<tr><td>営業の流れを1枚に書き出す</td><td>12月20日</td><td><span class="chip c-done">完了</span></td><td>—</td></tr>
+<tr><td>見込み客リストを30社に絞る</td><td>12月25日</td><td><span class="chip c-done">完了</span></td><td>—</td></tr>
+<tr><td>営業トークの型を書き出し、Aさんを1件同行させる</td><td>1月10日</td><td><span class="chip c-wip">進行中</span></td><td><span class="chip c-warn">1回</span></td></tr>
+<tr><td>Aさんの商談を週1回、社長が5分だけ振り返る</td><td>1月末</td><td><span class="chip c-wip">進行中</span></td><td>—</td></tr>
+<tr><td>Aさんに1件、単独で商談を任せる</td><td>2月20日</td><td><span class="chip c-todo">未着手</span></td><td>—</td></tr>
+</table>
+</div>
+</section>
+
+<!-- 社長カルテのテーマ -->
+<section class="card">
+<div class="lbl">社長カルテで決めたテーマ</div>
+<div class="theme"><div class="row"><b>組織：任せる仕組み</b><span class="sub">5 / 12</span></div><div class="dual"><div class="now" style="width:41%"></div><div class="goal" style="left:66%"></div></div></div>
+<div class="theme"><div class="row"><b>売上：新規の取り方</b><span class="sub">6 / 12</span></div><div class="dual"><div class="now" style="width:50%"></div><div class="goal" style="left:75%"></div></div></div>
+<div class="theme"><div class="row"><b>意思決定：優先順位</b><span class="sub">7 / 12</span></div><div class="dual"><div class="now" style="width:58%"></div><div class="goal" style="left:75%"></div></div></div>
+<div class="legend">緑＝前回の診断の点数　｜＝3か月後の目標</div>
+</section>
+
+<!-- 記録 -->
+<section class="card">
+<div class="lbl">月1回の確認の記録</div>
+<div class="log">
+<div class="item"><div class="m">12月8日　初回</div><p>テーマを3つに決定。3か月のゴールと、決めたこと5つを設定。今月の1つ：「営業の流れを1枚に書き出す」</p></div>
+<div class="item"><div class="m">1月12日　次回</div><p class="sub">Aさんの同行1件ができたかを確認します。</p></div>
+</div>
+</section>
+
+</main>
+</body>
+</html>
