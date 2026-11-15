@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>社長カルテOEM | BtoB事業者向け診断OEMサービス</title>
-<meta name="description" content="社長カルテOEMは、貴社ブランド・専門領域に合わせたビジョン診断を提供し、顧客との経営対話づくりを支援するBtoB事業者向けサービスです。">
-<meta property="og:title" content="社長カルテOEM">
-<meta property="og:description" content="貴社専用のビジョン診断で、顧客との経営対話を生み出す。BtoB事業者向けの診断OEMサービスです。">
+<title>社長カルテOEM | 休眠顧客から商談をつくる、貴社ブランドの経営診断</title>
+<meta name="description" content="社長カルテOEMは、貴社がすでに持っている顧客・会員リストに貴社ブランドの経営診断を届け、いま声をかけるべき顧客と、そのきっかけを見えるようにするBtoB事業者向けのサービスです。診断の開発から、6か月で貴社だけで回せる状態になるまで伴走します。">
+<meta property="og:title" content="社長カルテOEM | 休眠顧客から商談をつくる、貴社ブランドの経営診断">
+<meta property="og:description" content="社長カルテOEMは、貴社がすでに持っている顧客・会員リストに貴社ブランドの経営診断を届け、いま声をかけるべき顧客と、そのきっかけを見えるようにするBtoB事業者向けのサービスです。診断の開発から、6か月で貴社だけで回せる状態になるまで伴走します。">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -628,7 +628,7 @@ body.menu-open { overflow: hidden; }
 .oem-flow-title{font-family:'Noto Serif JP',serif;font-size:clamp(1.55rem,3vw,2.1rem);font-weight:700;text-align:center;color:var(--black);line-height:1.55;margin:0 0 12px;word-break:auto-phrase;}
 .oem-flow-lead{font-size:0.95rem;color:var(--gray);text-align:center;max-width:680px;margin:0 auto 46px;line-height:1.95;word-break:auto-phrase;}
 .oem-flow-lead strong{color:var(--black);font-weight:700;}
-.oem-flow-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative;}
+.oem-flow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative;}
 .oem-flow-steps::before{content:"";position:absolute;top:31px;left:9%;right:9%;height:2px;background:var(--gray-light);z-index:0;}
 .oem-step{position:relative;z-index:1;text-align:center;}
 .oem-step-node{width:62px;height:62px;border-radius:50%;background:var(--white);border:2px solid var(--mint-deep);color:var(--mint-deep);font-size:1.35rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;box-shadow:0 4px 14px rgba(62,207,158,0.18);}
@@ -1166,6 +1166,25 @@ footer p { font-size: 0.74rem; color: #4b5563; }
     .col-for{font-size:0.52rem;}
   }
 
+
+/* Six-month OEM program */
+[hidden] { display: none !important; }
+.hero h1 em { white-space: normal; }
+.hero-sub2 { max-width: 820px; margin-left: auto; margin-right: auto; }
+.hero-point, .oem-step, .uc-card { min-width: 0; overflow-wrap: anywhere; }
+.fb-p-high, .fb-p-mid, .fb-p-low { white-space: nowrap; }
+.fb-priority-note { font-size: 0.72rem; color: var(--gray); text-align: right; margin-bottom: 8px; }
+.oem-flow-goal { margin: 30px auto 0; max-width: 860px; font-weight: 700; line-height: 1.9; }
+.program-card { max-width: 760px; margin: 32px auto 0; padding: 32px; border: 1px solid var(--gray-light); border-radius: 8px; background: var(--white); box-shadow: 0 8px 28px rgba(17,17,17,0.06); }
+.program-card h3 { font-size: 1.3rem; margin-bottom: 20px; color: var(--black); }
+.program-card ul { padding-left: 1.3em; line-height: 1.9; }
+.program-card li + li { margin-top: 12px; }
+.program-exclusions { margin: 22px 0; font-size: 0.8rem; color: var(--gray); }
+@media (max-width: 768px) {
+  .hero h1 { font-size: 1.8rem; }
+  .hero-cta { overflow-wrap: anywhere; }
+  .program-card { padding: 24px 20px; }
+}
 </style>
 </head>
 <body>
@@ -1180,7 +1199,8 @@ footer p { font-size: 0.74rem; color: #4b5563; }
     <div class="nav-links" aria-label="グローバルメニュー">
       <a href="#features" class="nav-link">特徴</a>
       <a href="#use-cases" class="nav-link nav-link-accent">活用方法</a>
-      <a href="#cases" class="nav-link">導入事例</a>
+      <!-- 導入事例の再表示時にナビも復元 -->
+      <a href="#cases" class="nav-link" hidden>導入事例</a>
       <a href="#pricing" class="nav-link">料金</a>
       <a href="/partners/contact" class="nav-link">お問い合わせ</a>
     </div>
@@ -1198,7 +1218,7 @@ footer p { font-size: 0.74rem; color: #4b5563; }
 <div class="mobile-menu" id="mobile-menu">
   <a href="#features">特徴</a>
   <a href="#use-cases" class="mobile-accent">活用方法</a>
-  <a href="#cases">導入事例</a>
+  <a href="#cases" hidden>導入事例</a>
   <a href="#pricing">料金</a>
   <a href="/partners/contact">お問い合わせ</a>
   <a href="https://karte.ceo-sherpa.com/basic-info" target="_blank" class="mobile-main-cta">無料デモ診断</a>
@@ -1220,8 +1240,8 @@ footer p { font-size: 0.74rem; color: #4b5563; }
   <div class="hero-veil" aria-hidden="true"></div>
   <div class="hero-content">
     <div class="hero-kicker">眠っている顧客リストから、商談を増やしたい企業様へ</div>
-    <h1>売り込まなくても、お客様から<br class="sp-br"><em>相談が来る</em>仕組みを。</h1>
-    <p class="hero-sub2">貴社のサービスに自然につながる診断を、OEMで開発します。<br>売り込みではなく、お客様の課題から商談が自然に生まれます。</p>
+    <h1>いま<em>声をかけるべき顧客</em>と、そのきっかけがわかる。</h1>
+    <p class="hero-sub2">貴社がすでに持っている顧客・会員リストに、貴社ブランドの経営診断を届けます。結果から「誰に、何をきっかけに声をかければいいか」が見えるので、一斉配信ではなく、相手に合った一言で商談をつくれます。</p>
 
     <div class="hero-actions">
       <a href="https://karte.ceo-sherpa.com/basic-info" target="_blank" class="hero-cta">まずは無料デモを体験する<span>（約5分・登録不要）</span></a>
@@ -1232,23 +1252,22 @@ footer p { font-size: 0.74rem; color: #4b5563; }
       <div class="hero-point hero-point-red">
         <span class="hero-point-num">01</span>
         <div>
-          <div class="hero-point-label">独自の経営診断エンジンを提供</div>
-          <div class="hero-point-note">約800名の成長企業の経営者データ</div>
-          <p class="hero-point-text">課題抽出精度の高い診断が、すぐに創れる。</p>
+          <div class="hero-point-label">約800名の経営者データにもとづく診断</div>
+          <p class="hero-point-text">約800名の経営者の診断データをもとにした物差しで、経営者が何から手をつけるべきかの優先順位を整理できます。</p>
         </div>
       </div>
       <div class="hero-point hero-point-blue">
         <span class="hero-point-num">02</span>
         <div>
-          <div class="hero-point-label">比較で「気づき」を可視化</div>
-          <p class="hero-point-text">回答者本人も言語化できていなかった課題が見える。</p>
+          <div class="hero-point-label">他の経営者との比較で、話すきっかけが見える</div>
+          <p class="hero-point-text">経営者本人も言葉にできていなかった課題が、比較で見えてきます。それがそのまま、貴社が声をかけるきっかけになります。</p>
         </div>
       </div>
       <div class="hero-point hero-point-teal">
         <span class="hero-point-num">03</span>
         <div>
-          <div class="hero-point-label">カスタマイズ性の高さ</div>
-          <p class="hero-point-text">自社サービスのテーマに合わせた診断のカスタマイズが可能。</p>
+          <div class="hero-point-label">貴社のテーマに合わせて調整できる</div>
+          <p class="hero-point-text">設問の言い回しやテーマは、貴社のサービスに合わせて調整できます。比較の物差しは共通なので、約800名のデータと比べられます。</p>
         </div>
       </div>
     </div>
@@ -1260,7 +1279,7 @@ footer p { font-size: 0.74rem; color: #4b5563; }
   <div class="section-inner">
     <div class="eyebrow">What is 社長カルテOEM</div>
     <h2 class="sec-title">社長カルテを、貴社ブランドで提供できる<br>ビジョン診断OEMプログラム</h2>
-    <p class="sec-body" style="line-break:strict;">社長カルテは、経営者が「行きたい未来」と「次の一手」を5分で整理するビジョン診断です。800名以上の経営者データをもとに、迷いを整理し、次の一歩を選び直す対話のきっかけをつくります。<br><br>社長カルテOEMでは、この診断を<strong style="color:var(--black);">貴社ブランドや専門領域に合わせたサービス</strong>として提供できます。診断の提供からフィードバック、活用サポートまでを一貫してご用意しています。</p>
+    <p class="sec-body" style="line-break:strict;">社長カルテは、経営者が「行きたい未来」と「次の一手」を5分で整理するビジョン診断です。800名以上の経営者データをもとに、迷いを整理し、次の一歩を選び直す対話のきっかけをつくります。<br><br>社長カルテOEMでは、この診断を<strong style="color:var(--black);">貴社ブランドや専門領域に合わせたサービス</strong>として提供できます。診断の開発から、受検後の声かけ・面談の進め方づくりまで伴走し、6か月で貴社だけで回せる状態にします。</p>
 
     <div class="hero-mockup-wrap" style="max-width:720px;margin:40px auto 0;">
       <div class="mockup-bar">
@@ -1269,7 +1288,7 @@ footer p { font-size: 0.74rem; color: #4b5563; }
       <div class="mockup-inner">
         <div>
           <div class="mockup-header">社長カルテLight フィードバックレポート</div>
-          <div class="mockup-sub">16テーマ別スコア｜実スコア・目標値・過去平均を比較</div>
+          <div class="mockup-sub">テーマ別スコア(一部を表示)｜実スコア・目標値・過去平均を比較</div>
           <div class="m-rows">
             <div class="m-row"><span class="m-label">収益性</span><div class="m-bar-wrap"><div class="m-bar m-high" style="width:72%"></div></div><span class="m-score">72</span></div>
             <div class="m-row"><span class="m-label">成長性</span><div class="m-bar-wrap"><div class="m-bar m-high" style="width:88%"></div></div><span class="m-score">88</span></div>
@@ -1282,7 +1301,7 @@ footer p { font-size: 0.74rem; color: #4b5563; }
           </div>
         </div>
         <div class="mockup-right">
-          <div class="mockup-right-title">レーダーチャート（16テーマ）</div>
+          <div class="mockup-right-title">レーダーチャート（一部を表示）</div>
           <svg width="180" height="180" viewBox="0 0 200 200">
             <polygon points="100,22 148,48 168,100 148,152 100,178 52,152 32,100 52,48" fill="none" stroke="#e5e7eb" stroke-width="1"/>
             <polygon points="100,44 136,62 150,100 136,138 100,156 64,138 50,100 64,62" fill="none" stroke="#e5e7eb" stroke-width="1"/>
@@ -1393,16 +1412,17 @@ footer p { font-size: 0.74rem; color: #4b5563; }
           </div>
           <div class="fb-score-grid">
             <div class="fb-score-col">
-              <div class="fb-score-title">16テーマ別スコア</div>
+              <div class="fb-score-title">テーマ別スコア(一部を表示)</div>
+              <p class="fb-priority-note">確認の優先度</p>
               <div class="fb-rows">
-                <div class="fb-row"><span class="fb-theme">収益性</span><div class="fb-bar-wrap"><div class="fb-bar fb-high" style="width:72%"></div></div><span class="fb-sc">72</span><span class="fb-p-low">低</span></div>
-                <div class="fb-row"><span class="fb-theme">成長性</span><div class="fb-bar-wrap"><div class="fb-bar fb-high" style="width:88%"></div></div><span class="fb-sc">88</span><span class="fb-p-low">低</span></div>
-                <div class="fb-row"><span class="fb-theme">内部投資</span><div class="fb-bar-wrap"><div class="fb-bar fb-low" style="width:30%"></div></div><span class="fb-sc">30</span><span class="fb-p-high">高</span></div>
-                <div class="fb-row"><span class="fb-theme">組織機能</span><div class="fb-bar-wrap"><div class="fb-bar fb-high" style="width:80%"></div></div><span class="fb-sc">80</span><span class="fb-p-low">低</span></div>
-                <div class="fb-row"><span class="fb-theme">社会貢献性</span><div class="fb-bar-wrap"><div class="fb-bar fb-low" style="width:22%"></div></div><span class="fb-sc">22</span><span class="fb-p-high">高</span></div>
-                <div class="fb-row"><span class="fb-theme">ブランディング</span><div class="fb-bar-wrap"><div class="fb-bar fb-mid" style="width:45%"></div></div><span class="fb-sc">45</span><span class="fb-p-mid">中</span></div>
-                <div class="fb-row"><span class="fb-theme">意思決定力</span><div class="fb-bar-wrap"><div class="fb-bar fb-high" style="width:75%"></div></div><span class="fb-sc">75</span><span class="fb-p-low">低</span></div>
-                <div class="fb-row"><span class="fb-theme">事業リスク把握</span><div class="fb-bar-wrap"><div class="fb-bar fb-mid" style="width:52%"></div></div><span class="fb-sc">52</span><span class="fb-p-mid">中</span></div>
+                <div class="fb-row"><span class="fb-theme">収益性</span><div class="fb-bar-wrap"><div class="fb-bar fb-high" style="width:72%"></div></div><span class="fb-sc">72</span><span class="fb-p-low">優先度：低</span></div>
+                <div class="fb-row"><span class="fb-theme">成長性</span><div class="fb-bar-wrap"><div class="fb-bar fb-high" style="width:88%"></div></div><span class="fb-sc">88</span><span class="fb-p-low">優先度：低</span></div>
+                <div class="fb-row"><span class="fb-theme">内部投資</span><div class="fb-bar-wrap"><div class="fb-bar fb-low" style="width:30%"></div></div><span class="fb-sc">30</span><span class="fb-p-high">優先度：高</span></div>
+                <div class="fb-row"><span class="fb-theme">組織機能</span><div class="fb-bar-wrap"><div class="fb-bar fb-high" style="width:80%"></div></div><span class="fb-sc">80</span><span class="fb-p-low">優先度：低</span></div>
+                <div class="fb-row"><span class="fb-theme">社会貢献性</span><div class="fb-bar-wrap"><div class="fb-bar fb-low" style="width:22%"></div></div><span class="fb-sc">22</span><span class="fb-p-high">優先度：高</span></div>
+                <div class="fb-row"><span class="fb-theme">ブランディング</span><div class="fb-bar-wrap"><div class="fb-bar fb-mid" style="width:45%"></div></div><span class="fb-sc">45</span><span class="fb-p-mid">優先度：中</span></div>
+                <div class="fb-row"><span class="fb-theme">意思決定力</span><div class="fb-bar-wrap"><div class="fb-bar fb-high" style="width:75%"></div></div><span class="fb-sc">75</span><span class="fb-p-low">優先度：低</span></div>
+                <div class="fb-row"><span class="fb-theme">事業リスク把握</span><div class="fb-bar-wrap"><div class="fb-bar fb-mid" style="width:52%"></div></div><span class="fb-sc">52</span><span class="fb-p-mid">優先度：中</span></div>
               </div>
             </div>
             <div>
@@ -1440,7 +1460,7 @@ footer p { font-size: 0.74rem; color: #4b5563; }
   <div class="oem-flow-inner">
     <div class="oem-flow-eyebrow">HOW IT WORKS</div>
     <h2 class="oem-flow-title">導入から、自走までの流れ</h2>
-    <p class="oem-flow-lead">最初は<strong>一緒に</strong>成果を出し、やがて<strong>貴社だけで回せる</strong>状態へ。<br>「ずっと頼り続ける」ではなく「貴社の武器として定着させる」ことがゴールです。</p>
+    <p class="oem-flow-lead">最初の数か月は一緒に回し、6か月で貴社の担当者だけで回せる状態にします。</p>
 
     <div class="oem-flow-steps">
       <div class="oem-step filled">
@@ -1448,46 +1468,37 @@ footer p { font-size: 0.74rem; color: #4b5563; }
         <div class="oem-step-body">
           <span class="oem-step-period">まず15分</span>
           <h3>デモ・ご相談</h3>
-          <p>無料デモで診断を体験。「貴社のお客様に出すとしたら」の目線でご覧いただきます。</p>
+          <p>無料デモで診断を体験し、貴社で使えるかを一緒に整理します。</p>
         </div>
       </div>
       <div class="oem-step filled">
         <div class="oem-step-node">1</div>
         <div class="oem-step-body">
-          <span class="oem-step-period">〜1ヶ月</span>
-          <h3>導入・開発</h3>
-          <p>貴社ブランドで診断環境を構築。初期設定・カスタマイズを行います。</p>
+          <span class="oem-step-period">1〜2か月目</span>
+          <h3>コンセプトづくりと診断の開発</h3>
+          <p>2〜3回の打ち合わせで、誰に何を届ける診断かを決め、貴社ブランドで開発・公開します。</p>
         </div>
       </div>
       <div class="oem-step">
         <div class="oem-step-node">2</div>
         <div class="oem-step-body">
-          <span class="oem-step-period">1〜3ヶ月</span>
-          <h3>導線設計</h3>
-          <p>誰に・どう案内するか、受検が生まれる導線を一緒に設計します。</p>
+          <span class="oem-step-period">3〜4か月目</span>
+          <h3>受検の場づくりと伴走</h3>
+          <p>初回商談・定例の面談・セミナーなど、すでに人がいる場で受けてもらいます。受検 → 声をかける顧客のリスト → 面談、の流れを一緒に回し、面談にも同席して進め方をお渡しします。</p>
         </div>
       </div>
       <div class="oem-step">
         <div class="oem-step-node">3</div>
         <div class="oem-step-body">
-          <span class="oem-step-period">3〜6ヶ月</span>
-          <h3>型づくり・成果伴走</h3>
-          <p>案内・面談に伴走し、経営者との商談が生まれる型を固めます。</p>
-        </div>
-      </div>
-      <div class="oem-step">
-        <div class="oem-step-node">4</div>
-        <div class="oem-step-body">
-          <span class="oem-step-period">6〜12ヶ月</span>
-          <h3>内製化・自走化</h3>
-          <p>教材とプレイブックで貴社チームが自走。診断が貴社の武器として定着します。</p>
+          <span class="oem-step-period">5〜6か月目</span>
+          <h3>貴社の担当者が主役に</h3>
+          <p>運用は貴社の担当者が行い、弊社は月1回の振り返りに入ります。</p>
         </div>
       </div>
     </div>
+    <p class="oem-flow-goal">6か月後のゴール: 貴社の担当者だけで、受検 → 声かけ → 商談が毎月回り、その数字を毎月確認できる状態。</p>
 
-    <div class="oem-flow-note">
-      <strong>期間はあくまで目安です。</strong>貴社の体制やご活用の範囲に応じて、伴走の濃さやスピードは柔軟に調整します。まずは小さく試し、手応えを確かめてから本格導入いただけます。
-    </div>
+    <div class="oem-flow-note">期間は目安です。7か月目以降は、卒業するか、保守だけを残すかをお選びいただけます。</div>
 
     <div class="oem-flow-cta">
       <a href="https://karte.ceo-sherpa.com/basic-info" target="_blank">まず15分のデモを体験する</a>
@@ -1519,17 +1530,18 @@ footer p { font-size: 0.74rem; color: #4b5563; }
           <div class="ba-header-title ba-header-title-after">After（導入後）</div>
           <div class="ba-header-sub">診断起点・型化・再現性</div>
         </div>
-        <div class="ba-item"><div class="ba-item-title">診断で接点が増える</div><div class="ba-item-sub">診断を入口に、見込み客との接点が増加</div></div>
-        <div class="ba-item"><div class="ba-item-title">課題整理〜提案の流れが型化</div><div class="ba-item-sub">再現性のある提案プロセスを構築</div></div>
-        <div class="ba-item"><div class="ba-item-title">メンバー/提携先でも運用可能</div><div class="ba-item-sub">誰が担当しても一定品質で進められる</div></div>
-        <div class="ba-item"><div class="ba-item-title">独自性が可視化され受注率向上</div><div class="ba-item-sub">自社ならではの価値を明確に伝えられる</div></div>
+        <div class="ba-item"><div class="ba-item-title">診断を入口に、既存の顧客・会員と話すきっかけが増える</div></div>
+        <div class="ba-item"><div class="ba-item-title">誰に、何をきっかけに声をかけるかが、毎月リストで見える</div></div>
+        <div class="ba-item"><div class="ba-item-title">課題の整理から提案までの流れが型になる</div></div>
+        <div class="ba-item"><div class="ba-item-title">メンバーでも同じ手順で運用できる</div></div>
       </div>
     </div>
   </div>
 </div>
 
 <!-- CASES -->
-<div class="section section-bg" id="cases">
+<!-- TODO(佐藤さん確認): 事例の数字の根拠を確認してから、見せ方を変えて再表示 -->
+<div class="section section-bg" id="cases" hidden>
   <div class="section-inner">
     <div class="eyebrow">Case Study</div>
     <h2 class="sec-title">導入事例</h2>
@@ -1569,53 +1581,28 @@ footer p { font-size: 0.74rem; color: #4b5563; }
   <div class="uc-inner">
     <div class="uc-eyebrow">USE CASES BY INDUSTRY</div>
     <h2 class="uc-title">貴社の立場なら、社長カルテはこう使えます</h2>
-    <p class="uc-lead">自社サービス・商材、研修・教育プログラム、BtoB向けツール、メディア・コミュニティなどをお持ちの方に向いています。立場によって"効く使い方"は異なるため、代表的なパターンをご紹介します。</p>
+    <p class="uc-lead">すでに顧客・会員を抱えている貴社向けに、代表的な使い方をご紹介します。</p>
     <span class="uc-axis">── いずれも、最終的に「貴社の売上」につながる使い方です ──</span>
 
     <div class="uc-grid">
-
-      <!-- ① メディア・コミュニティ -->
       <div class="uc-card">
-        <div class="uc-head">
-          <div class="uc-ico">📰</div>
-          <div class="uc-name">経営者メディア／コミュニティ運営者の方<small>会員・イベント特典</small></div>
-        </div>
+        <div class="uc-head"><div class="uc-name">会員ビジネス<small>コミュニティ・スクール・会員制サービスなど</small></div></div>
         <div class="uc-body">
-          <div class="uc-row uc-before"><span class="uc-tag">こんな場面</span><p>会員登録やイベント集客の"動機"が弱く、リードが思うように増えない。特典に目新しさがない。</p></div>
-          <div class="uc-row uc-how"><span class="uc-tag">こう使う</span><p>貴社の診断を会員登録特典・イベント参加特典として提供。「登録すると経営診断が受けられる」という具体的な価値で、登録・参加の動機を強める。</p></div>
-          <div class="uc-row uc-after"><span class="uc-tag">つながる売上</span><p>特典の魅力で登録・集客が伸びる。<span class="uc-rev">▶ 会員数・イベント集客の増加（＝送客・広告収益の拡大）</span></p></div>
+          <div class="uc-row uc-before"><span class="uc-tag">課題</span><p>会員は増えたが、誰がいま何に困っているかが分からず、一斉配信しかできない。</p></div>
+          <div class="uc-row uc-how"><span class="uc-tag">使い方</span><p>会員向けのイベントや定例の場で受けてもらい、結果から次に声をかける会員とテーマを決める。</p></div>
+          <div class="uc-row uc-after"><span class="uc-tag">つながる売上</span><p>上位プラン・個別相談・継続率。</p></div>
         </div>
-        <div class="uc-foot">※診断の提供・運用は弊社が支援します。まず設計から一緒に始められます。</div>
+        <div class="uc-foot">面談は最初の数回は弊社が同席し、6か月で貴社だけで実施できるようにします。</div>
       </div>
-
-      <!-- ② BtoBサービス -->
       <div class="uc-card">
-        <div class="uc-head">
-          <div class="uc-ico">🧩</div>
-          <div class="uc-name">BtoBサービス事業者（SaaSなど）の方<small>商材提案の入口づくり</small></div>
-        </div>
+        <div class="uc-head"><div class="uc-name">BtoBのソリューション営業<small>SaaS・研修・システム開発など</small></div></div>
         <div class="uc-body">
-          <div class="uc-row uc-before"><span class="uc-tag">こんな場面</span><p>いきなり本命商材を案内しても警戒され、そもそもアポが取れない。接点の入口が弱い。</p></div>
-          <div class="uc-row uc-how"><span class="uc-tag">こう使う</span><p>貴社専用の無料診断を接点にして、経営課題を可視化する。診断・フィードバックを通じて信頼を得たうえで、本命商材の商談へ自然に接続する。</p></div>
-          <div class="uc-row uc-after"><span class="uc-tag">つながる売上</span><p>「売り込み」から「診断から始まる商談」へ。<span class="uc-rev">▶ 本命商材の受注（診断がアポ獲得のフックに）</span></p></div>
+          <div class="uc-row uc-before"><span class="uc-tag">課題</span><p>既存顧客や休眠リストに何を提案すればいいか分からない。本命の商材をいきなり案内すると警戒される。</p></div>
+          <div class="uc-row uc-how"><span class="uc-tag">使い方</span><p>初回商談や定例の打ち合わせの前に受けてもらい、結果を材料に話す。</p></div>
+          <div class="uc-row uc-after"><span class="uc-tag">つながる売上</span><p>本命の商材・追加の提案。</p></div>
         </div>
-        <div class="uc-foot">※フィードバック面談は弊社が同席・代行します。まず案内するところから始められます。</div>
+        <div class="uc-foot">面談は最初の数回は弊社が同席し、6か月で貴社だけで実施できるようにします。</div>
       </div>
-
-      <!-- ③ コンサル・士業 -->
-      <div class="uc-card uc-card-wide">
-        <div class="uc-head">
-          <div class="uc-ico">📊</div>
-          <div class="uc-name">組織コンサルタント／士業の方<small>顧問先・相談先への活用</small></div>
-        </div>
-        <div class="uc-body">
-          <div class="uc-row uc-before"><span class="uc-tag">こんな場面</span><p>既存顧客との会話が業務報告や単発相談で終わり、経営の相談まで踏み込めない。上位サービスの提案がしづらい。</p></div>
-          <div class="uc-row uc-how"><span class="uc-tag">こう使う</span><p>決算・月次面談や初回相談の前に貴社の診断を案内。数字の外側にある経営課題（組織・意思決定・ブランディング等）を可視化し、「数字にはまだ出ていない課題」として提示する。</p></div>
-          <div class="uc-row uc-after"><span class="uc-tag">つながる売上</span><p>「作業を頼む相手」から「経営を一緒に整理する相手」へ。<span class="uc-rev">▶ 経営顧問・組織開発・財務改善など、上位サービスへ</span></p></div>
-        </div>
-        <div class="uc-foot">※フィードバック面談は弊社が同席・代行します。まず案内するところから始められます。</div>
-      </div>
-
     </div>
 
     <div class="uc-bridge">
@@ -1627,7 +1614,8 @@ footer p { font-size: 0.74rem; color: #4b5563; }
 </section>
 
 <!-- VOICE -->
-<div class="section">
+<!-- TODO: 対象(会員ビジネス/BtoBソリューション営業)の声が集まったら差し替えて再表示 -->
+<div class="section" hidden>
   <div class="section-inner">
     <div class="eyebrow">Voice</div>
     <h2 class="sec-title">使ってみた方の声</h2>
@@ -1652,91 +1640,19 @@ footer p { font-size: 0.74rem; color: #4b5563; }
 <section class="sec" id="pricing">
   <div class="sec-in">
     <div class="eyebrow">PRICING</div>
-    <h2 class="sec-ttl">目的に合わせて選べる、3つのプラン</h2>
-    <p class="sec-lead">まずは診断を試すところから、自社専用の診断で本格展開するところまで。段階的に導入いただけます。</p>
-
-    <div class="select-note">
-      社長カルテOEMは、貴社の営業・提案活動を補助する診断OEMプログラムです。
+    <h2 class="sec-ttl">6か月で、貴社だけで回せる状態をつくるプログラム</h2>
+    <div class="program-card">
+      <h3>社長カルテOEM 6か月プログラム</h3>
+      <ul>
+        <li>診断の開発(貴社ブランド・テーマの調整)</li>
+        <li>導線の設計(受検の場と、声をかける流れ)</li>
+        <li>面談への同席と、進め方づくり(3〜4か月目)</li>
+        <li>月1回の振り返り(受検数・声をかけた数・商談になった数)</li>
+        <li>内製化の支援(6か月で貴社の担当者だけで運用)</li>
+      </ul>
+      <p class="program-exclusions">集客・広告運用、貴社サービスの営業代行は行いません。</p>
+      <a href="/partners/contact" class="ptable-cta featured">無料相談する</a>
     </div>
-
-    <p class="pricing-intro">
-      ご活用の範囲や、社内のご体制に応じて適切なプランをご案内します。<br>
-      まずは以下からご相談（無料）をください。<br>
-      実際の機能や活用イメージなどをご提案させていただきます。
-    </p>
-
-    <div class="ptable-wrap">
-      <table class="ptable">
-        <colgroup>
-          <col class="c-label">
-          <col class="c-plan">
-          <col class="c-plan">
-          <col class="c-plan">
-        </colgroup>
-        <thead>
-          <tr>
-            <th></th>
-            <th class="featured-col">
-              <div class="col-name">スタンダード</div>
-              <div class="col-for">新規商談の切り口を増やしたい、<br>本気で成果を上げたい</div>
-            </th>
-            <th>
-              <div class="col-name">プロ</div>
-              <div class="col-for">ハウスリストや営業機能があり、<br>商談を加速したい</div>
-            </th>
-            <th>
-              <div class="col-name">エンタープライズ</div>
-              <div class="col-for">大手向け／新たな切り口での<br>営業や提案の型を確立したい</div>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="rowlabel"><span class="tip">オリジナル診断（OEM）<span class="tip-ic">?<span class="tip-box">貴社ブランドの診断をOEM開発</span></span></span></td>
-            <td class="featured-col"><span class="mk-yes">○</span></td>
-            <td><span class="mk-yes">○</span></td>
-            <td><span class="mk-yes">○</span></td>
-          </tr>
-          <tr>
-            <td class="rowlabel"><span class="tip">導線設計の伴走 <span class="tip-ic">?<span class="tip-box">診断の活用導線を一緒に設計</span></span></span></td>
-            <td class="featured-col"><span class="mk-yes">○</span></td>
-            <td><span class="mk-yes">○</span></td>
-            <td><span class="mk-yes">○</span></td>
-          </tr>
-          <tr>
-            <td class="rowlabel"><span class="tip">戦略MTG <span class="tip-ic">?<span class="tip-box">活用状況の振り返りと次の打ち手を協議</span></span></span></td>
-            <td class="featured-col"><span class="mk-txt">月1回</span></td>
-            <td><span class="mk-txt">月1回</span></td>
-            <td><span class="mk-txt">月1回</span></td>
-          </tr>
-          <tr>
-            <td class="rowlabel"><span class="tip">フィードバック面談代行 <span class="tip-ic">?<span class="tip-box">診断結果をもとにした面談を代行</span></span></span></td>
-            <td class="featured-col"><span class="mk-txt">月5回</span></td>
-            <td><span class="mk-txt">月7回</span></td>
-            <td><span class="mk-txt">無制限</span></td>
-          </tr>
-          <tr>
-            <td class="rowlabel"><span class="tip">診断データレポート <span class="tip-ic">?<span class="tip-box">蓄積した診断データの分析レポート</span></span></span></td>
-            <td class="featured-col"><span class="mk-no">–</span></td>
-            <td><span class="mk-yes">○</span></td>
-            <td><span class="mk-yes">○</span></td>
-          </tr>
-          <tr>
-            <td class="rowlabel"><span class="tip">リード開拓・商談創出の代行支援 <span class="tip-ic">?<span class="tip-box">ウェビナー共催・リスト提供等</span></span></span></td>
-            <td class="featured-col"><span class="mk-no">–</span></td>
-            <td><span class="mk-no">–</span></td>
-            <td><span class="mk-yes">○</span></td>
-          </tr>
-          <tr>
-            <td class="rowlabel">ご相談</td>
-            <td class="featured-col"><a href="/partners/contact?plan=standard" class="ptable-cta featured">無料相談する</a></td>
-            <td><a href="/partners/contact?plan=pro" class="ptable-cta">無料相談する</a></td>
-            <td><a href="/partners/contact?plan=enterprise" class="ptable-cta">お問い合わせ</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
   </div>
 </section>
 
@@ -1771,8 +1687,7 @@ footer p { font-size: 0.74rem; color: #4b5563; }
         <div class="faq-a">
           <span class="amark">A</span>
           <div class="atext">
-            フィードバック面談は、<b>当社が貴社に代わって実施する形</b>を標準としています。診断結果の読み解きには一定の経験が必要なこと、また第三者が入ることで経営者側も本音を話しやすくなるためです。
-            <span class="note">ご自身で実施できるようになりたい場合は、<b>内製化・型化のご支援</b>にて、面談の進め方やレポートの読み解き方までお伝えします。</span>
+            はい、最終的には貴社で実施していただく形です。最初の数回は弊社が同席して進め方をお見せし、6か月で貴社の担当者だけで実施できるようにします。結果の読み解き方も、その中でお渡しします。
           </div>
         </div>
       </details>
@@ -1804,6 +1719,21 @@ footer p { font-size: 0.74rem; color: #4b5563; }
             <p style="margin-top:14px;"><b>エンドユーザー（経営者）へ有償で提供することは可能ですか？</b><br>可能です。提供価格は貴社にお任せしています。サービス設計や提供方法に合わせて、無理のない活用方法を一緒に整理します。</p>
           </div>
         </div>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">
+          <span class="qmark">Q</span><span class="qtext">成果は何で判断しますか?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-a"><span class="amark">A</span><div class="atext">最初の6か月は、貴社の中に仕組みが残ったかで判断します。毎月、受検の場の回数・受検数・声をかけた数・商談になった数を一緒に確認します。売上の保証はしていません。</div></div>
+      </details>
+
+      <details class="faq-item">
+        <summary class="faq-q">
+          <span class="qmark">Q</span><span class="qtext">受検が増えなかったら、どうなりますか?</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-a"><span class="amark">A</span><div class="atext">受検は広告で集めるのではなく、初回商談・定例の面談・セミナーなど、すでに人がいる場で起こす設計にします。受検のあとは結果をすべてお見せし、こちらから営業の連絡はしないとお約束することで、受けるハードルを下げます。</div></div>
       </details>
     </div>
   </div>
