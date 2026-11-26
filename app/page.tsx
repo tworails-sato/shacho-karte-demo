@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Handshake, LayoutDashboard, MessagesSquare } from "lucide-react";
 
 const knowSectionHtml = "<section class=\"know\" id=\"know\">\n  <div class=\"know-in\">\n    <div class=\"eyebrow\">WHAT YOU GET</div>\n    <h2 class=\"sec-ttl\">社長カルテで、わかること</h2>\n    <p class=\"sec-lead\">経営者が向き合う「カネ・モノ・ヒト」。そのどこに、いま優先して手を打つべきかを整理します。</p>\n\n    <div class=\"kmh\">\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">カネ</span>\n          <span>\n            <span class=\"kmh-en\">SALES</span>\n            <span class=\"kmh-theme\">売上の伸ばし方</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">目指す売上に対して、<br>いま一番効くのはどれか。</div>\n          <div class=\"kmh-state\">打ち手は見えている。でも、目標の規模感で考えると優先順位が変わる。</div>\n          <div class=\"kmh-desc\">課題を新しく見つけるのではなく、<b>すでに見えている課題の順番</b>を、約800名の成長企業と比べて示します。</div>\n        </div>\n      </div>\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">モノ</span>\n          <span>\n            <span class=\"kmh-en\">BUSINESS</span>\n            <span class=\"kmh-theme\">事業の広げ方</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">次のステージに行くために、<br>何を仕込むか。</div>\n          <div class=\"kmh-state\">広げたい方向は見えている。そこに向けて、今どの順番で仕込むかを整理する。</div>\n          <div class=\"kmh-desc\">拡大の前提が整っているか。<b>どこから着手すれば無理なく広げられるか</b>を、マイルストーンとして整理します。</div>\n        </div>\n      </div>\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">ヒト</span>\n          <span>\n            <span class=\"kmh-en\">ORGANIZATION</span>\n            <span class=\"kmh-theme\">組織と採用</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">3年後の組織を、<br>今の体制でつくれるか。</div>\n          <div class=\"kmh-state\">目指す規模に必要な組織像と、今とのギャップを整理する。</div>\n          <div class=\"kmh-desc\">現場との認識のズレは、どこで生まれているか。<b>採用が機能しない要素</b>も含めて可視化します。</div>\n        </div>\n      </div>\n\n    </div>\n\n    <div class=\"know-foot\">\n      課題が見えていない社長は、ほとんどいません。必要なのは、目指す姿から逆算して<br>\n      <b>「今やるべきこと」</b>の優先順位を決めることです。\n    </div>\n\n  </div>\n</section>";
 
@@ -166,6 +167,7 @@ export default function HomePage() {
         .kv-legend i{width:14px;height:3px;border-radius:2px;display:inline-block;}
 
         .sec{padding:76px 24px;}
+        #after-follow{scroll-margin-top:90px;}
         .sec.bg{background:var(--bg);}
         .sec.navy{background:linear-gradient(160deg,var(--navy-top),var(--navy-btm));color:#fff;}
         .sec-in{max-width:1080px;margin:0 auto;}
@@ -280,6 +282,7 @@ export default function HomePage() {
         .after-h{font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:10px;line-height:1.55;}
         .after-p{font-size:0.86rem;color:var(--muted);line-height:1.9;}
         .karte-lp .service-link{color:var(--ink);text-decoration:underline;text-underline-offset:0.2em;font-weight:700;}
+        .follow-up-card .kv-cta{max-width:100%;justify-content:center;padding:17px 24px;}
 
         .faq{max-width:760px;margin:0 auto;}
         .faq-item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:12px;}
@@ -343,7 +346,7 @@ export default function HomePage() {
             <a href="#flow">アセスメントの流れ</a>
             <a href="#feature">特徴</a>
             <a href="#result">結果イメージ</a>
-            <a href="#after-follow">継続サービス</a>
+            <a href="#after-follow">アフターフォロー</a>
             <a href="#partner" className="hd-partner">社長カルテOEM</a>
             <Link href="/basic-info" className="hd-cta">診断を始める</Link>
           </nav>
@@ -507,7 +510,9 @@ export default function HomePage() {
 
       <section className="sec bg" id="after-follow">
         <div className="sec-in">
-          <div className="eyebrow">社長カルテ</div>
+          <div className="eyebrow">AFTER FOLLOW</div>
+          <h2 className="sec-ttl">大切なのは、受けた後の実行です</h2>
+          <p className="sec-desc">課題は分かっている。なのに、動けない。それは、やる気や能力のせいではありません。</p>
           <div className="after-grid">
             <div className="after-card">
               <div className="after-num">01</div>
@@ -525,68 +530,52 @@ export default function HomePage() {
               <p className="after-p">誰とも約束していないから、後回しにしても誰も困らない。気づけば半年がたっています。</p>
             </div>
           </div>
-          <p className="mt-8 text-center font-bold">足りないのは、やる気でも能力でもなく、<span className="text-[var(--mint-deep)]">約束する相手</span>です。</p>
-        </div>
-      </section>
-
-      <section className="sec navy">
-        <div className="sec-in">
-          <div className="eyebrow">PROGRAM</div>
-          <h2 className="sec-ttl">決めたことを、実行に移すためのプログラム。</h2>
-          <p className="sec-desc">社長カルテは、診断で「何をやるか」を決め、毎月「やったか」を人が確かめます。</p>
-          <div className="after-grid">
-            <div className="after-card">
-              <div className="after-num">01</div>
-              <h3 className="after-h">何をやるかが、絞れている</h3>
-              <p className="after-p">約800名の経営者の診断データと比べて、いま手をつけるべきことを決めます。だから、迷って止まりません。</p>
-            </div>
-            <div className="after-card">
-              <div className="after-num">02</div>
-              <h3 className="after-h">決めたことが、目に見える</h3>
-              <p className="after-p">社長専用のダッシュボードに、決めたことと期日を残します。入力は私たちが行います。</p>
-            </div>
-            <div className="after-card">
-              <div className="after-num">03</div>
-              <h3 className="after-h">毎月、約束の相手がいる</h3>
-              <p className="after-p">月1回、担当者が「先月決めたこと、どこまで進みましたか？」と確かめます。アプリの通知ではなく、人との約束です。</p>
-            </div>
-          </div>
+          <p className="mt-8 text-center font-bold">足りないのは、<span className="text-[var(--mint-deep)]">約束する相手</span>です。</p>
         </div>
       </section>
 
       <section className="sec bg">
         <div className="sec-in">
-          <div className="eyebrow">WHAT YOU GET</div>
-          <h2 className="sec-ttl">社長カルテで、受けられること</h2>
-          <div className="after-grid">
-            <div className="after-card">
-              <div className="after-num">01</div>
-              <h3 className="after-h">社長カルテの実施</h3>
-              <p className="after-p">診断と個別解説で、この3か月で進めることを決めます。3か月ごとに受け直し、前回と比べます。</p>
+          <div className="after-card follow-up-card mx-auto max-w-[860px]">
+            <div className="eyebrow">FOLLOW-UP</div>
+            <h2 className="sec-ttl">フォローアップの内容</h2>
+            <div className="mt-8 divide-y divide-[var(--line)]">
+              <div className="flex items-start gap-4 py-5">
+                <MessagesSquare aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
+                <div className="min-w-0">
+                  <h3 className="after-h">毎月1回の面談</h3>
+                  <p className="after-p">管理ではなく、ご自身で決めたことを振り返る内省の時間です</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 py-5">
+                <LayoutDashboard aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
+                <div className="min-w-0">
+                  <h3 className="after-h">進捗ダッシュボード</h3>
+                  <p className="after-p">決めたことと期日を、社長が自分で見て使える形でご用意します</p>
+                  <a className="service-link mt-3 inline-block text-sm" href="/dashboard-sample.html" target="_blank" rel="noopener">画面の見本を見る ↗</a>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 py-5">
+                <Handshake aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
+                <div className="min-w-0">
+                  <h3 className="after-h">必要なときは、おつなぎも</h3>
+                  <p className="after-p">力になれる方をご紹介することもあります</p>
+                </div>
+              </div>
             </div>
-            <div className="after-card">
-              <div className="after-num">02</div>
-              <h3 className="after-h">社長専用ダッシュボード</h3>
-              <p className="after-p">決めたこと・期日・進み具合が一枚で分かります。社長の作業は、見ることだけです。</p>
-              <a className="service-link mt-3 inline-block text-sm" href="/dashboard-sample.html" target="_blank" rel="noopener">画面の見本を見る ↗</a>
+            <div className="mt-8 border-t border-[var(--line)] pt-8 text-center">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                <p className="serif text-2xl font-bold">月額2万円（税別）</p>
+                <p className="after-p">期間の縛りなし・いつでもやめられます</p>
+              </div>
+              <p className="after-p mt-4">まず無料診断と個別解説（30分）を受けた方が、ご希望に応じてお申し込みいただけます</p>
             </div>
-            <div className="after-card">
-              <div className="after-num">03</div>
-              <h3 className="after-h">月1回の進捗確認</h3>
-              <p className="after-p">担当者と月1回。先月決めたことを確かめ、今月これだけは進めることを1つ決めます。</p>
+            <div className="mt-8 text-center">
+              <PrimaryCta>まず無料診断を受ける</PrimaryCta>
+              <p className="mt-4 text-sm">
+                <a className="service-link" href="https://www.t-rails.com/contact?type=karte" target="_blank" rel="noopener">診断を受けたことがある方は、こちらからご相談ください →</a>
+              </p>
             </div>
-          </div>
-          <div className="mx-auto mt-8 max-w-[760px] rounded-2xl border-2 border-[var(--mint)] bg-[var(--paper)] p-6 text-center sm:p-8">
-            <p className="serif text-2xl font-bold">月額 7万円（税別）</p>
-            <p className="mt-2 font-bold">1サイクル＝3か月</p>
-            <p className="mt-3">※3か月を1サイクルとしてお申し込みいただきます（お支払いは毎月）。初期費用はかかりません。3か月目の診断の受け直しで変化を確かめ、次のサイクルに進むかをお決めいただけます。</p>
-            <p className="after-p mt-3">無料診断のあとの個別解説（30分・無料）で、取り組むテーマを一緒に整理します。続けたい方だけ、そこからお申し込みいただけます。</p>
-          </div>
-          <div className="mt-8 text-center">
-            <PrimaryCta>まず無料診断を受ける</PrimaryCta>
-            <p className="mt-4 text-sm">
-              <a className="service-link" href="https://www.t-rails.com/contact?type=karte" target="_blank" rel="noopener">診断を受けたことがある方は、こちらからご相談ください →</a>
-            </p>
           </div>
         </div>
       </section>
@@ -602,7 +591,7 @@ export default function HomePage() {
             <div className="faq-item"><div className="faq-q">社長以外でも受検は可能ですか？</div><div className="faq-a">可能です。ただし経営者専用の設問が中心となりますので、精度の高い結果をお返しするのが難しい場合がございます。</div></div>
             <div className="faq-item"><div className="faq-q">忙しくて時間がとれないのですが、どれくらいかかりますか？</div><div className="faq-a">診断自体は選択式のため、5分程度で完了します。また、途中保存も可能です。</div></div>
             <div className="faq-item"><div className="faq-q">自分の顧客や知り合いに紹介したいのですが、大丈夫ですか？</div><div className="faq-a">はい、可能です。ご自身のビジネスに活用したいという場合は、<a href="#partner" style={{ color: "var(--mint-deep)", fontWeight: 700 }}>社長カルテ Partners</a> もあわせてご覧ください。</div></div>
-            <div className="faq-item"><div className="faq-q">診断のあとも続けて使う場合、費用はかかりますか？</div><div className="faq-a">継続サービス「社長カルテ」は月額7万円（税別）で、初期費用はかかりません。3か月を1サイクルとしてお申し込みいただき、お支払いは毎月です。3か月目の再診断後に、次のサイクルに進むかをお決めいただけます。お申し込みは、無料診断のあとの個別解説（30分・無料）でテーマを整理してから、続けたい方だけです。</div></div>
+            <div className="faq-item"><div className="faq-q">診断のあとも続けて使う場合、費用はかかりますか？</div><div className="faq-a">アフターフォローは月額2万円（税別）です。期間の縛りはなく、いつでもやめられます。まず無料診断と個別解説（30分）を受けた方が、ご希望に応じてお申し込みいただけます。</div></div>
           </div>
         </div>
       </section>
