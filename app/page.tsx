@@ -142,12 +142,11 @@ export default function HomePage() {
         .kv-title-line{display:block;white-space:nowrap;}
         .kv-text{min-width:0;}
         #result .result-full-body{grid-template-columns:minmax(0,1fr);}
-        .kv-lead-line{display:block;}
-        .kv-lead-emphasis{display:block;font-size:1.25rem;font-weight:700;line-height:1.8;color:#fff;margin-bottom:12px;}
+        .kv-lead-emphasis{color:#fff;font-weight:700;}
         .kv-lead-emphasis strong{color:var(--mint);font-weight:700;}
-        .kv-lead-emphasis .kv-lead-key{display:inline-block;font-size:1.5rem;border-bottom:2px solid var(--mint);margin-top:4px;}
+        .kv-lead-emphasis .kv-lead-key{border-bottom:2px solid var(--mint);}
         .kv-title .u{background:linear-gradient(transparent 64%,rgba(62,207,158,0.35) 64%);padding:0 2px;}
-        .kv-lead{font-size:1rem;font-weight:400;line-height:1.9;color:var(--muted-light);margin:0 0 30px;word-break:normal;}
+        .kv-lead{font-size:1.125rem;font-weight:400;line-height:1.85;color:var(--muted-light);margin:0 0 30px;word-break:normal;}
         .kv-benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px;}
         .kv-benefit{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:16px 14px;}
         .kv-benefit-key{display:inline-block;font-size:0.66rem;font-weight:700;letter-spacing:0.08em;color:#08312a;background:var(--mint);padding:3px 9px;border-radius:5px;margin-bottom:10px;}
@@ -155,7 +154,7 @@ export default function HomePage() {
         .kv-benefit-p{font-size:0.74rem;line-height:1.65;color:var(--muted-light);}
         .kv-cta{display:inline-flex;align-items:center;gap:10px;background:var(--mint);color:#08312a;font-size:1.04rem;font-weight:700;padding:17px 46px;border-radius:12px;box-shadow:0 10px 26px rgba(62,207,158,0.32);transition:transform .15s,background .15s;}
         .kv-proof-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:28px;}
-        .kv-proof-hero-item{min-width:0;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--mint);border-radius:8px;padding:20px 10px;text-align:center;display:grid;grid-template-rows:3.6rem 3.5rem 3.2rem;align-items:center;gap:8px;}
+        .kv-proof-hero-item{min-width:0;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--mint);border-radius:8px;padding:20px 10px;text-align:center;display:grid;grid-template-rows:3.5rem 3.2rem 3.6rem;align-items:center;gap:8px;}
         .kv-proof-hero-num{display:block;font-family:'Noto Serif JP',serif;font-size:2.6rem;font-weight:700;color:var(--mint-deep);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;}
         .kv-proof-hero-num small{font-size:1rem;color:var(--ink);font-weight:700;}
         .kv-proof-hero-lbl{display:block;font-size:0.875rem;color:var(--ink);font-weight:700;line-height:1.6;}
@@ -338,7 +337,7 @@ export default function HomePage() {
         @media(max-width:560px){
           .hd-logo-txt{display:none;}
           .kv-title{font-size:1.375rem;line-height:1.65;}
-          .kv-lead{font-size:0.94rem;}
+          .kv-lead{font-size:1rem;}
           .kv-proof-hero{grid-template-columns:repeat(2,minmax(0,1fr));}
           .kv-proof-hero-item:first-child{grid-column:1 / -1;}
           .kv-benefits{grid-template-columns:1fr;}
@@ -385,14 +384,12 @@ export default function HomePage() {
               <span className="kv-title-line"><span className="u">組織で伸ばす経営へ。</span></span>
             </h1>
             <h2 className="kv-lead">
-              <span className="kv-lead-emphasis"><strong>800人の社長</strong>が実際にぶつかって<br />乗り越えてきた<strong className="kv-lead-key">「成長の壁」</strong></span>
-              <span className="kv-lead-line">と比較して、次に来る壁や、</span>
-              <span className="kv-lead-line">いまの備えを確かめられる経営診断です。</span>
+              <span className="kv-lead-emphasis"><strong>800人の社長</strong>が実際にぶつかって乗り越えてきた<strong className="kv-lead-key">「成長の壁」</strong></span>と比較して、次に来る壁や、いまの備えを確かめられる経営診断です。
             </h2>
             <div className="kv-proof-hero">
-              <div className="kv-proof-hero-item"><span className="kv-proof-hero-context">受検後アンケート回答者<span>有効数50名中</span></span><span className="kv-proof-hero-num">9<small>割が</small></span><span className="kv-proof-hero-lbl">「課題が整理できた」<br />と回答</span></div>
-              <div className="kv-proof-hero-item"><span className="kv-proof-hero-context" aria-hidden="true" /><span className="kv-proof-hero-num"><small>約</small>800<small>名</small></span><span className="kv-proof-hero-lbl">の経営者データと比較</span></div>
-              <div className="kv-proof-hero-item"><span className="kv-proof-hero-context" aria-hidden="true" /><span className="kv-proof-hero-num">5<small>分</small></span><span className="kv-proof-hero-lbl">で完了・無料</span></div>
+              <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">9<small>割が</small></span><span className="kv-proof-hero-lbl">「課題が整理できた」<br />と精度に満足</span><span className="kv-proof-hero-context">※受検後アンケート回答者<span>（有効数約50名）</span></span></div>
+              <div className="kv-proof-hero-item"><span className="kv-proof-hero-num"><small>約</small>800<small>名</small></span><span className="kv-proof-hero-lbl">の経営者データと比較</span><span className="kv-proof-hero-context" aria-hidden="true" /></div>
+              <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">5<small>分</small></span><span className="kv-proof-hero-lbl">で完了・無料</span><span className="kv-proof-hero-context" aria-hidden="true" /></div>
             </div>
             <PrimaryCta />
             <p className="kv-note">診断はわずか5分 ／ 登録不要</p>
