@@ -138,10 +138,13 @@ export default function HomePage() {
         .kv-in{position:relative;max-width:1140px;margin:0 auto;display:grid;grid-template-columns:1.15fr 0.85fr;gap:48px;align-items:center;}
         .kv-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:0.74rem;font-weight:700;letter-spacing:0.14em;color:var(--mint);border:1px solid rgba(62,207,158,0.35);background:rgba(62,207,158,0.08);padding:7px 16px;border-radius:999px;margin-bottom:24px;}
         .kv-eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);}
-        .kv-title{font-family:'Noto Serif JP',serif;font-size:clamp(2rem,3.4vw,2.65rem);font-weight:700;line-height:1.55;color:#fff;margin:0 0 18px;word-break:keep-all;}
+        .kv-title{font-family:'Noto Serif JP',serif;font-size:2rem;font-weight:700;line-height:1.55;color:#fff;margin:0 0 18px;word-break:keep-all;}
         .kv-title-line{display:block;white-space:nowrap;}
+        .kv-text{min-width:0;}
+        #result .result-full-body{grid-template-columns:minmax(0,1fr);}
+        .kv-lead-line{display:block;}
         .kv-title .u{background:linear-gradient(transparent 64%,rgba(62,207,158,0.35) 64%);padding:0 2px;}
-        .kv-lead{font-size:clamp(0.92rem,1.4vw,1.02rem);line-height:1.9;color:var(--muted-light);margin:0 0 30px;word-break:auto-phrase;}
+        .kv-lead{font-size:1rem;font-weight:400;line-height:1.9;color:var(--muted-light);margin:0 0 30px;word-break:normal;}
         .kv-benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px;}
         .kv-benefit{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:16px 14px;}
         .kv-benefit-key{display:inline-block;font-size:0.66rem;font-weight:700;letter-spacing:0.08em;color:#08312a;background:var(--mint);padding:3px 9px;border-radius:5px;margin-bottom:10px;}
@@ -326,7 +329,8 @@ export default function HomePage() {
         }
         @media(max-width:560px){
           .hd-logo-txt{display:none;}
-          .kv-title{font-size:clamp(1.75rem,8vw,2.15rem);line-height:1.55;}
+          .kv-title{font-size:1.25rem;line-height:1.65;}
+          .kv-lead{font-size:0.94rem;}
           .kv-benefits{grid-template-columns:1fr;}
           .kv-benefit{display:flex;align-items:center;gap:12px;}
           .kv-benefit-key{margin-bottom:0;}
@@ -362,40 +366,18 @@ export default function HomePage() {
       <section className="kv">
         <div className="kv-in">
           <div className="kv-text">
-            <span className="kv-eyebrow">経営者専用アセスメント</span>
+            <span className="kv-eyebrow">売上を伸ばしたい社長へ</span>
             <h1 className="kv-title">
-              <span className="kv-title-line">3年後のビジョンへの</span>
-              <span className="kv-title-line"><span className="u">道筋</span>、描けていますか？</span>
+              <span className="kv-title-line">社長ひとりで伸ばす経営から、</span>
+              <span className="kv-title-line"><span className="u">組織で伸ばす経営へ。</span></span>
             </h1>
-            <p className="kv-lead">
-              「年商〇億以上を目指したい。でも、そこへの具体的な道筋が見えていない」<br />
-              社長カルテは、約800名の経営者の診断データから「自分では気づけなかった優先順位」を5分で整理するアセスメントです。
-            </p>
-            <div className="kv-benefits">
-              <div className="kv-benefit">
-                <span className="kv-benefit-key">カネ</span>
-                <div>
-                  <div className="kv-benefit-h">売上の伸ばし方</div>
-                  <div className="kv-benefit-p">優先すべき戦略や行動が明らかになる</div>
-                </div>
-              </div>
-              <div className="kv-benefit">
-                <span className="kv-benefit-key">モノ</span>
-                <div>
-                  <div className="kv-benefit-h">事業の広げ方</div>
-                  <div className="kv-benefit-p">事業を広げるうえでのマイルストーンが明らかになる</div>
-                </div>
-              </div>
-              <div className="kv-benefit">
-                <span className="kv-benefit-key">ヒト</span>
-                <div>
-                  <div className="kv-benefit-h">組織の開発</div>
-                  <div className="kv-benefit-p">現場のGAPや、採用を成功させる要素を理解する</div>
-                </div>
-              </div>
-            </div>
+            <h2 className="kv-lead">
+              <span className="kv-lead-line">800人の社長が実際にぶつかって乗り越えてきた</span>
+              <span className="kv-lead-line">「成長の壁」と比較して、次に来る壁や、</span>
+              <span className="kv-lead-line">いまの備えを確かめられる経営診断です。</span>
+            </h2>
             <div className="kv-proof-hero">
-              <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">9<small>割</small></span><span className="kv-proof-hero-lbl">が「課題が整理できた」と回答</span></div>
+              <div className="kv-proof-hero-item"><span className="kv-proof-hero-lbl">受検後アンケート回答者【◯名】中、</span><span className="kv-proof-hero-num">9<small>割</small></span><span className="kv-proof-hero-lbl">が「課題が整理できた」と回答</span></div>
               <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">約800<small>名</small></span><span className="kv-proof-hero-lbl">の経営者データと比較</span></div>
               <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">5<small>分</small></span><span className="kv-proof-hero-lbl">で完了・無料</span></div>
             </div>
@@ -469,29 +451,6 @@ export default function HomePage() {
               <div className="result-full-score">総合スコア <b>107</b><span>/ 192</span></div>
             </div>
             <div className="result-full-body">
-              <div className="result-chart">
-                <svg viewBox="0 0 320 300" style={{ width: "100%", height: "auto" }}>
-                  <g transform="translate(160,150)">
-                    <polygon points="0,-110 78,-78 110,0 78,78 0,110 -78,78 -110,0 -78,-78" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-                    <polygon points="0,-73 52,-52 73,0 52,52 0,73 -52,52 -73,0 -52,-52" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-                    <polygon points="0,-37 26,-26 37,0 26,26 0,37 -26,26 -37,0 -26,-26" fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
-                    <g stroke="rgba(255,255,255,0.14)" strokeWidth="1">
-                      <line x1="0" y1="0" x2="0" y2="-110" /><line x1="0" y1="0" x2="78" y2="-78" /><line x1="0" y1="0" x2="110" y2="0" /><line x1="0" y1="0" x2="78" y2="78" />
-                      <line x1="0" y1="0" x2="0" y2="110" /><line x1="0" y1="0" x2="-78" y2="78" /><line x1="0" y1="0" x2="-110" y2="0" /><line x1="0" y1="0" x2="-78" y2="-78" />
-                    </g>
-                    <polygon points="0,-58 40,-40 62,0 44,44 0,55 -46,46 -60,0 -42,-42" fill="rgba(240,166,62,0.15)" stroke="#f0a63e" strokeWidth="1.5" strokeDasharray="4 3" />
-                    <polygon points="0,-88 60,-60 92,0 58,58 0,70 -54,54 -78,0 -50,-50" fill="rgba(62,207,158,0.25)" stroke="#3ecf9e" strokeWidth="2.5" />
-                    <g fontSize="8" fill="#9fb2c4" textAnchor="middle" fontFamily="Noto Sans JP">
-                      <text x="0" y="-118">収益性</text><text x="92" y="-84">成長性</text><text x="124" y="3">組織</text><text x="92" y="92">意思決定</text>
-                      <text x="0" y="126">採用</text><text x="-92" y="92">事業継続</text><text x="-124" y="3">投資</text><text x="-92" y="-84">市場</text>
-                    </g>
-                  </g>
-                </svg>
-                <div className="result-legend">
-                  <span><i style={{ background: "#3ecf9e" }} />社長のスコア</span>
-                  <span><i style={{ background: "#f0a63e", borderStyle: "dashed" }} />受検者平均</span>
-                </div>
-              </div>
               <div className="result-scores">
                 <div className="score-row"><span className="score-label">収益性</span><div className="score-bar"><div className="score-fill" style={{ width: "75%", background: "var(--high)" }} /></div><span className="score-val" style={{ color: "var(--high)" }}>9</span></div>
                 <div className="score-row"><span className="score-label">成長性</span><div className="score-bar"><div className="score-fill" style={{ width: "58%", background: "var(--mid)" }} /></div><span className="score-val" style={{ color: "var(--mid)" }}>7</span></div>
