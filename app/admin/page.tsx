@@ -935,6 +935,10 @@ export default function AdminPage() {
 
   return (
     <main className="page-shell space-y-6">
+      <nav className="flex flex-wrap gap-3" aria-label="診断サービス切り替え">
+        <Link href="/admin" className="secondary-button" aria-current="page">社長カルテ</Link>
+        <Link href="/admin/bucho" className="secondary-button">部長カルテ</Link>
+      </nav>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-bold text-brand">ADMIN</p>
