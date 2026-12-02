@@ -98,7 +98,7 @@ export default function BuchoAdminReportPage() {
                 if (window.confirm("編集内容を最後に保存した状態へ戻しますか？")) { setComments({ ...saved }); setError(""); setMessage(""); }
               }}>元に戻す</button>
             </form>
-            <div className="min-w-0"><BuchoResultView result={response.result_json} feedback={comments} embedded /></div>
+            <div className="min-w-0"><BuchoResultView result={response.result_json} feedback={comments} basicInfo={response.basic_info_json} embedded /></div>
           </div>
         </>
       )}

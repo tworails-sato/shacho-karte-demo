@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BuchoResultView from "../BuchoResultView";
 import type { BuchoResult } from "@/lib/bucho/diagnosis";
+import type { BuchoBasicInfo } from "@/lib/bucho/basic-info";
 import { getBuchoServerClient, hashBuchoToken, isBuchoToken } from "@/lib/bucho/server";
 
 export const dynamic = "force-dynamic";
@@ -10,13 +11,15 @@ export const metadata = { referrer: "no-referrer" as const };
 export default async function BuchoResultPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   let result: BuchoResult | null = null;
+  let basicInfo: BuchoBasicInfo | null = null;
   let loadFailed = false;
   if (isBuchoToken(token)) {
     try {
       const { data, error } = await getBuchoServerClient().from("bucho_responses")
-        .select("result_json").eq("result_token_hash", hashBuchoToken(token)).maybeSingle();
+        .select("result_json,basic_info_json").eq("result_token_hash", hashBuchoToken(token)).maybeSingle();
       if (error) throw error;
       result = data?.result_json as BuchoResult | null;
+      basicInfo = data?.basic_info_json as BuchoBasicInfo | null;
     } catch {
       console.error("Bucho result retrieval failed.");
       loadFailed = true;
@@ -31,5 +34,5 @@ export default async function BuchoResultPage({ params }: { params: Promise<{ to
       </main>
     );
   }
-  return <BuchoResultView result={result} />;
+  return <BuchoResultView result={result} basicInfo={basicInfo} />;
 }

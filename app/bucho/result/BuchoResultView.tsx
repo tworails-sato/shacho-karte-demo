@@ -5,13 +5,14 @@ import {
   buchoTextFields, buchoThemeDescriptions, buchoTypeTexts, buchoTypes, type BuchoResult, type BuchoTypeText
 } from "@/lib/bucho/diagnosis";
 import BuchoRadar from "../BuchoRadar";
+import type { BuchoBasicInfo } from "@/lib/bucho/basic-info";
 
 const typeIcons: Record<string, typeof Compass> = {
   "hands-on": Hand, strategy: Compass, coaching: Users,
   challenge: Lightbulb, operations: Settings, hub: Network
 };
 
-export default function BuchoResultView({ result, feedback, embedded = false }: { result: BuchoResult; feedback?: BuchoTypeText; embedded?: boolean }) {
+export default function BuchoResultView({ result, feedback, basicInfo, embedded = false }: { result: BuchoResult; feedback?: BuchoTypeText; basicInfo?: BuchoBasicInfo | null; embedded?: boolean }) {
   const Container = embedded ? "article" : "main";
   const template = buchoTypeTexts[result.mainType.id];
   const typeText = Object.fromEntries(buchoTextFields.map(([key]) => [
@@ -36,6 +37,13 @@ export default function BuchoResultView({ result, feedback, embedded = false }: 
           <p className="mt-3 text-sm font-bold leading-7 text-stone-600">36問の自己回答から、部長としての現在地とマネジメントの傾向を整理します。対話で確認したいテーマを見つけるための資料です。</p>
           <p className="mt-3 text-sm text-stone-600">36問／12テーマ／4段階回答</p>
         </header>
+        {basicInfo && <section className="mt-5 rounded-lg border border-stone-200 p-5">
+          <h2 className="text-lg font-black">基本情報</h2>
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            {([["会社名", basicInfo.companyName], ["氏名", basicInfo.name], ["メールアドレス", basicInfo.email], ["部署名", basicInfo.department], ["役職", basicInfo.position], ["マネジメント人数", basicInfo.managementSize]] as const).map(([label, value]) =>
+              <div key={label} className="min-w-0"><dt className="text-xs text-stone-500">{label}</dt><dd className="mt-1 break-words font-bold">{value || "未入力"}</dd></div>)}
+          </dl>
+        </section>}
         <section className="mt-5 rounded-lg border border-[#C24C19]/20 bg-[#FFF3EB] p-5">
           <p className="text-xs font-bold text-[#C24C19]">SUMMARY</p>
           <h2 className="mt-1 text-xl font-black text-[#242424]">現在地・サマリ</h2>

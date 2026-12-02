@@ -1,4 +1,5 @@
 import { buchoTextFields, type BuchoTypeText, type BuchoResult } from "./diagnosis";
+import type { BuchoBasicInfo } from "./basic-info";
 
 export const emptyBuchoFeedback: BuchoTypeText = {
   summary: "", strengthsAndChallenges: "", decisionMaking: "",
@@ -11,6 +12,7 @@ export type BuchoAdminResponse = {
   logic_version: string;
   answers_json: Record<string, number>;
   result_json: BuchoResult;
+  basic_info_json?: BuchoBasicInfo | null;
 };
 
 export type BuchoFeedbackReport = {

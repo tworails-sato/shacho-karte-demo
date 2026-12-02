@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default function BuchoLayout({ children }: { children: ReactNode }) {
-  const startUrl = process.env.NODE_ENV === "development" ? "/bucho/mock" : "/bucho/assessment";
+  const startUrl = "/bucho/basic-info";
   return (
     <div className="bucho-series">
       <header className="hd">

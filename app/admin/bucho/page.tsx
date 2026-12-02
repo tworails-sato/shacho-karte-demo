@@ -28,7 +28,7 @@ export default function BuchoAdminPage() {
     return () => controller.abort();
   }, [page]);
   const visible = rows.filter((row) =>
-    `${row.id} ${row.completed_at} ${row.result_json.mainType.name}`.toLowerCase().includes(query.trim().toLowerCase()));
+    `${row.id} ${row.completed_at} ${row.result_json.mainType.name} ${row.basic_info_json?.companyName || ""} ${row.basic_info_json?.name || ""} ${row.basic_info_json?.email || ""}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   function exportCsv() {
     function cell(value: unknown) {
@@ -37,8 +37,9 @@ export default function BuchoAdminPage() {
       return '"' + safe.replaceAll('"', '""') + '"';
     }
     const matrix = [
-      ["回答ID", "回答日時", "タイプ", "事業を動かす力", "人を動かす力", "経営とつながる力", ...buchoThemes.map((theme) => theme.name)],
-      ...visible.map((row) => [row.id, row.completed_at, row.result_json.mainType.name,
+      ["回答ID", "回答日時", "会社名", "氏名", "メールアドレス", "部署名", "役職", "マネジメント人数", "タイプ", "事業を動かす力", "人を動かす力", "経営とつながる力", ...buchoThemes.map((theme) => theme.name)],
+      ...visible.map((row) => [row.id, row.completed_at, row.basic_info_json?.companyName, row.basic_info_json?.name, row.basic_info_json?.email,
+        row.basic_info_json?.department, row.basic_info_json?.position, row.basic_info_json?.managementSize, row.result_json.mainType.name,
         ...row.result_json.domainScores.map((domain) => domain.score.toFixed(2)),
         ...buchoThemes.map((theme) => row.result_json.themeScores.find((score) => score.id === theme.id)?.score.toFixed(2) || "")])
     ];
@@ -54,7 +55,7 @@ export default function BuchoAdminPage() {
         <button type="button" className="secondary-button" disabled={loading || !!error || visible.length === 0} onClick={exportCsv}>表示中の回答をCSV出力</button>
       </div>
       <label className="block max-w-md text-sm font-bold">このページ内を検索
-        <input className="field mt-2" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="回答ID・タイプ・回答日時" />
+        <input className="field mt-2" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="会社名・氏名・メール・回答ID・タイプ" />
       </label>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-700">{error} <Link href="/admin/bucho" target="_blank" rel="noopener" className="underline">ログインを確認する</Link></p>}
       {loading ? <p role="status">回答を読み込んでいます…</p> : !error && (
@@ -62,7 +63,9 @@ export default function BuchoAdminPage() {
           {visible.length === 0 && <p className="panel p-5">該当する回答はありません。</p>}
           {visible.map((row) => (
             <article key={row.id} className="panel grid gap-4 p-5 md:grid-cols-[1fr_1fr_auto]">
-              <div><p className="font-bold">{new Date(row.completed_at).toLocaleString("ja-JP")}</p><p className="mt-2 break-all text-xs text-stone-500">{row.id}</p></div>
+              <div className="min-w-0"><p className="break-words font-bold">{row.basic_info_json?.companyName || "基本情報未取得"} {row.basic_info_json?.name}</p>
+                {row.basic_info_json && <><p className="mt-1 break-all text-sm">{row.basic_info_json.email}</p><p className="mt-1 text-xs text-stone-600">{[row.basic_info_json.department, row.basic_info_json.position, row.basic_info_json.managementSize].filter(Boolean).join(" ／ ")}</p></>}
+                <p className="mt-2 text-sm">{new Date(row.completed_at).toLocaleString("ja-JP")}</p><p className="mt-2 break-all text-xs text-stone-500">{row.id}</p></div>
               <div><p className="font-black text-[#C24C19]">{row.result_json.mainType.name}</p><p className="mt-2 text-sm leading-6">{row.result_json.domainScores.map((domain) => `${domain.name} ${domain.score.toFixed(2)}`).join(" ／ ")}</p></div>
               <Link href={`/admin/bucho/reports/${row.id}`} className="secondary-button self-center">詳細・FB作成</Link>
             </article>

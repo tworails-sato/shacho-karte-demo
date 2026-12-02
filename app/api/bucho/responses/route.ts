@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { calculateBuchoResult, validateBuchoAnswers } from "@/lib/bucho/diagnosis";
 import { getBuchoServerClient, hashBuchoToken, isBuchoToken } from "@/lib/bucho/server";
+import { parseBuchoBasicInfo } from "@/lib/bucho/basic-info";
 
 export const runtime = "nodejs";
 
@@ -21,6 +22,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "回答形式を確認してください。" }, { status: 400 });
   }
   const { token, answers } = body as Record<string, unknown>;
+  const basicInfo = parseBuchoBasicInfo((body as Record<string, unknown>).basicInfo);
+  if (!basicInfo) return NextResponse.json({ error: "会社名・氏名・メールアドレスなどの基本情報をご確認ください。" }, { status: 400 });
   if (!isBuchoToken(token) || !validateBuchoAnswers(answers)) {
     return NextResponse.json({ error: "全36問に1〜4で回答してください。" }, { status: 400 });
   }
@@ -31,6 +34,7 @@ export async function POST(request: NextRequest) {
     const { error } = await supabase.from("bucho_responses").insert({
       result_token_hash: tokenHash,
       answers_json: answers,
+      basic_info_json: basicInfo,
       result_json: result,
       logic_version: result.logicVersion
     });

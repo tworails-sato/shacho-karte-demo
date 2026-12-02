@@ -7,7 +7,7 @@ export default function BuchoLandingPage() {
   const sampleScores = buchoThemes.map((theme, index) => ({
     name: theme.name, score: [2, 3.33, 2.67, 3, 2.33, 3.67, 3, 2.67, 2, 3.33, 2.33, 3][index]
   }));
-  const startUrl = process.env.NODE_ENV === "development" ? "/bucho/mock" : "/bucho/assessment";
+  const startUrl = "/bucho/basic-info";
   const steps = [
     { title: "設問36問に回答", Icon: ClipboardList },
     { title: "結果画面で強み・テーマを確認", Icon: ChartNoAxesCombined },

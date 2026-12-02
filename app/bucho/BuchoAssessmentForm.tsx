@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { BUCHO_BASIC_INFO_KEY, parseBuchoBasicInfo, type BuchoBasicInfo } from "@/lib/bucho/basic-info";
 import { useRouter } from "next/navigation";
 import { BUCHO_MOCK_STORAGE_KEY, createBuchoMockAnswers } from "@/lib/bucho/mock";
 import { answerLabels } from "@/lib/diagnosis";
@@ -8,6 +9,15 @@ import { buchoQuestions, buchoThemes, type BuchoAnswers } from "@/lib/bucho/diag
 
 export default function BuchoAssessmentForm({ mock = false }: { mock?: boolean }) {
   const router = useRouter();
+  const [basicInfo, setBasicInfo] = useState<BuchoBasicInfo | null>(null);
+  useEffect(() => {
+    if (mock) return;
+    try {
+      const saved = parseBuchoBasicInfo(JSON.parse(sessionStorage.getItem(BUCHO_BASIC_INFO_KEY) || "null"));
+      if (saved) { setBasicInfo(saved); return; }
+    } catch { /* Missing or invalid information must be entered before answering. */ }
+    router.replace("/bucho/basic-info");
+  }, [mock, router]);
   const [answers, setAnswers] = useState<BuchoAnswers>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -31,12 +41,13 @@ export default function BuchoAssessmentForm({ mock = false }: { mock?: boolean }
         router.push("/bucho/mock/result");
         return;
       }
+      if (!basicInfo) throw new Error("基本情報をご入力ください。");
       tokenRef.current ??= Array.from(crypto.getRandomValues(new Uint8Array(32)))
         .map((byte) => byte.toString(16).padStart(2, "0")).join("");
       const response = await fetch("/api/bucho/responses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answers, token: tokenRef.current })
+        body: JSON.stringify({ answers, token: tokenRef.current, basicInfo })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "回答を保存できませんでした。");
@@ -48,6 +59,7 @@ export default function BuchoAssessmentForm({ mock = false }: { mock?: boolean }
     }
   }
 
+  if (!mock && !basicInfo) return <main className="page-shell"><p role="status">基本情報を確認しています…</p></main>;
   return (
     <main className="page-shell">
       {mock && (

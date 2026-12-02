@@ -13,7 +13,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const supabase = getBuchoServerClient();
     const { data: response, error } = await supabase.from("bucho_responses")
-      .select("id,answers_json,result_json,completed_at,logic_version").eq("id", id).maybeSingle();
+      .select("id,answers_json,result_json,completed_at,logic_version,basic_info_json").eq("id", id).maybeSingle();
     if (error) throw error;
     if (!response) return NextResponse.json({ error: "回答が見つかりません。" }, { status: 404 });
     const { data: report, error: reportError } = await supabase.from("bucho_feedback_reports")
