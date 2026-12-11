@@ -148,10 +148,16 @@ export function scoreDomains(themes:ReturnType<typeof scoreThemes>) {
 }
 export const V3_LOGIC_VERSION = "v3_ai_audit_1";
 export const V3_QUESTION_VERSION = V3_VERSION;
-export function evaluate(answers: Answers, attributes: Attributes) {
-  const cleaned = cleanAnswers(answers, attributes);
+export function scoreEvaluation(answers: Answers, attributes: Attributes) {
+  const additional=chooseAdditional(answers,attributes);
+  const allowed=new Set([...commonQuestions,...additional].map(q=>q.id));
+  const cleaned=Object.fromEntries(Object.entries(answers).filter(([id])=>allowed.has(id)));
   const themes=scoreThemes(cleaned);
-  return { answers:cleaned, codes:codedAnswers(cleaned), attributes, style:classifyStyle(cleaned), themes, domains:scoreDomains(themes), rules:detectRules(cleaned,attributes),
-    additional:chooseAdditional(cleaned,attributes), knowledgeStatus, logicVersion:V3_LOGIC_VERSION };
+  return {answers:cleaned,codes:codedAnswers(cleaned),attributes,themes,additional};
 }
+export type ScoredEvaluation=ReturnType<typeof scoreEvaluation>;
+export function analyzeEvaluation(scored: ScoredEvaluation) {
+  return {...scored,style:classifyStyle(scored.answers),domains:scoreDomains(scored.themes),rules:detectRules(scored.answers,scored.attributes),knowledgeStatus,logicVersion:V3_LOGIC_VERSION};
+}
+export function evaluate(answers: Answers, attributes: Attributes) {return analyzeEvaluation(scoreEvaluation(answers,attributes));}
 export type Evaluation = ReturnType<typeof evaluate>;

@@ -12,7 +12,9 @@ if(!process.env.V3_KNOWLEDGE_GZIP_BASE64&&!fs.existsSync("lib/v3/knowledge-data.
   process.env.V3_KNOWLEDGE_GZIP_BASE64=gzipSync(JSON.stringify({source:"test",sourceHash:"0".repeat(64),records,rules,purposes})).toString("base64");
 }
 const release=load("lib/v3/release.ts");
-const {evaluate}=load("lib/v3/engine.ts");
+const {evaluate,scoreEvaluation}=load("lib/v3/engine.ts");
+const {dashboardMetrics}=load("lib/v3/dashboard.ts");
+const {dashboardInput,dashboardRequest}=load("lib/v3/dashboard-report.ts");
 const {qaCase}=load("lib/v3/qa-cases.ts");
 const {POST}=load("app/api/v3/evaluate/route.ts");
 const makeRequest=(body,origin="https://preview.example.test",cookie="")=>new NextRequest("https://preview.example.test/api/v3/evaluate",{
@@ -43,6 +45,25 @@ test("same answers and reordered selections have the same idempotency fingerprin
   const reversed=Object.fromEntries(Object.entries(e.answers).reverse().map(([k,v])=>[k,Array.isArray(v)?[...v].reverse():v]));
   assert.equal(release.answerFingerprint(e),release.answerFingerprint(evaluate(reversed,s.attributes)));
 });
+test("early scoring matches complete analysis and the stable prompt preserves every observation",()=>{
+  const sales=qaCase("sales"),autonomy=qaCase("autonomy");
+  const a=evaluate(sales.answers,sales.attributes),b=evaluate(autonomy.answers,autonomy.attributes);
+  const early=scoreEvaluation(sales.answers,sales.attributes);
+  assert.equal("rules" in early,false);
+  assert.deepEqual(dashboardMetrics(early),dashboardMetrics(a));
+  const input=dashboardInput(a,true),request=dashboardRequest(input,true);
+  assert.equal(request.instructions,dashboardRequest(dashboardInput(b,true),true).instructions);
+  const reference=JSON.parse(request.instructions.split("\n").at(-1));
+  for(const observation of input.observations){
+    const sent=request.input.observations.find(o=>o.id===observation.id);
+    const fields=reference.questions[observation.id];
+    const question=fields?{question:fields[0],...(fields[1]?{purpose:fields[1]}:{}),...(fields[2]?{multiple:true}:{})}:undefined;
+    assert.deepEqual({...question,...sent},observation);
+  }
+  assert.deepEqual([...reference.principles,...request.input.knowledge].sort((x,y)=>x.id.localeCompare(y.id)),input.knowledge.toSorted((x,y)=>x.id.localeCompare(y.id)));
+  assert.deepEqual(request.input.eligible,input.eligible);
+  assert.deepEqual(request.input.excluded,input.excluded);
+});
 test("migration scopes reservations and limits to an environment and revokes anon/authenticated",()=>{
   const sql=fs.readFileSync("supabase/add_v3_production.sql","utf8");
   assert.match(sql,/unique \(environment,owner_hash,answer_hash\)/);
@@ -54,7 +75,7 @@ test("migration scopes reservations and limits to an environment and revokes ano
 test("persistent flow reserves once, serves the saved result and isolates report ownership",async()=>{
   const priorFetch=global.fetch;
   const config={NEXT_PUBLIC_SUPABASE_URL:"https://db.test",SUPABASE_SERVICE_ROLE_KEY:"test-only",V3_IP_HASH_SECRET:"test-only-secret".repeat(4),
-    OPENAI_API_KEY:"test-only",V3_AI_MODEL:"gpt-6.2-sol",V3_AI_EXTERNAL_ALLOWED:"1",VERCEL_ENV:"preview"};
+    OPENAI_API_KEY:"test-only",V3_AI_MODEL:"gpt-6.2-sol",V3_AI_EXTERNAL_ALLOWED:"1",VERCEL_ENV:"preview",V3_ENABLED:"1"};
   const previous=Object.fromEntries(Object.keys(config).map(k=>[k,process.env[k]]));
   Object.assign(process.env,config);
   const id="e9389cba-3971-4505-90ba-a4281b7b1070",token="a".repeat(64);
@@ -69,6 +90,7 @@ test("persistent flow reserves once, serves the saved result and isolates report
     if(url.hostname==="api.openai.com"){
       providerCalls++;
       assert.equal(JSON.parse(init.body).store,false);
+      assert.equal(JSON.parse(init.body).reasoning.effort,"medium");
       assert.equal(JSON.parse(JSON.parse(init.body).input).attributes.name,undefined);
       await new Promise(resolve=>setTimeout(resolve,30));
       return Response.json({status:"completed",usage:{input_tokens:100,output_tokens:100},
@@ -91,9 +113,17 @@ test("persistent flow reserves once, serves the saved result and isolates report
   try{
     const scenario=qaCase("sales"),e=evaluate(scenario.answers,scenario.attributes);
     const request=makeRequest({});
+    const lookupRequest=makeRequest({action:"lookup",version:load("lib/v3/questions.ts").V3_VERSION,...scenario},
+      "https://preview.example.test",`karte_v3_owner=${token}`);
+    const before=await POST(lookupRequest);
+    assert.equal(before.status,404);
+    assert.deepEqual((await before.json()).scores,dashboardMetrics(e));
+    assert.equal(providerCalls,0);
     const [first,second]=await Promise.all([release.persistentV3Result(request,e,token,false),release.persistentV3Result(request,e,token,false)]);
     assert.ok([first,second].some(r=>r.url===`/v3/result/${id}`));
     assert.ok([first,second].some(r=>r.code==="in_progress"));
+    assert.equal([first,second].find(r=>r.url).report.dashboard.profile,"人物像");
+    assert.equal(stored.scores_json.processing.usage.input_tokens,100);
     assert.deepEqual(await release.persistentV3Result(request,e,token,true),{url:`/v3/result/${id}`});
     assert.equal((await release.ownedV3Report(token,id)).dashboard.profile,"人物像");
     assert.equal(await release.ownedV3Report("b".repeat(64),id),null);

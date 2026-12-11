@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { atomicWrite, openAudit } from "./ai-audit";
-import { buildDashboard, dashboardInput, dashboardPrompt, dashboardSchema, type DashboardDisplay } from "./dashboard-report";
-import { comparisonRecord, dashboardMetrics } from "./dashboard";
+import { buildDashboard, dashboardInput, dashboardRequest, dashboardSchema, type DashboardDisplay } from "./dashboard-report";
+import { comparisonRecord, dashboardMetrics, type DashboardMetrics } from "./dashboard";
 import { publicStyle, type Evaluation } from "./engine";
 import { knowledgeStatus } from "./knowledge";
 
@@ -12,7 +12,7 @@ type Failure="not_configured"|"not_cached"|"timeout"|"communication"|"provider_r
 export class AiFailure extends Error {
   constructor(public readonly code:Failure){super(code);}
 }
-type Usage={input_tokens:number;output_tokens:number;total_tokens?:number;input_tokens_details?:{cached_tokens?:number};output_tokens_details?:{reasoning_tokens?:number}};
+type Usage={input_tokens:number;output_tokens:number;total_tokens?:number;input_tokens_details?:{cached_tokens?:number;cache_write_tokens?:number};output_tokens_details?:{reasoning_tokens?:number}};
 type ProviderResponse={model?:string;status?:string;usage?:Usage;output?:{content?:{type?:string;text?:string}[]}[]};
 type Phase="generate";
 type Call={phase:Phase;elapsedMs:number;inputBytes:number;maxInputTokens:number;maximumUsd:number;model?:string;usage?:Usage;status?:number;failure?:Failure;requestId?:string;receivedAt?:string};
@@ -96,13 +96,20 @@ export function assertV3GenerationConfigured(){
   if(!knowledgeStatus.ready)throw new AiFailure("not_configured");
   return config;
 }
-export async function generateV3Persistent(e:Evaluation,transport:typeof fetch=fetch){
+export async function generateV3Persistent(e:Evaluation,metrics:DashboardMetrics,transport:typeof fetch=fetch){
   const config=assertV3GenerationConfigured();
-  const input=dashboardInput(e,true),metrics=dashboardMetrics(e);
-  const generated=await call(config,"generate",dashboardPrompt(true),input,dashboardSchema,[],transport,undefined,{ceiling:0.50,used:0});
+  const started=performance.now();
+  const input=dashboardInput(e,true,metrics),request=dashboardRequest(input,true);
+  const promptMs=Math.round(performance.now()-started), calls:Call[]=[];
+  const budget={ceiling:0.50,used:0};
+  const generated=await call(config,"generate",request.instructions,request.input,dashboardSchema,calls,transport,undefined,budget);
+  const validationStarted=performance.now();
   const dashboard=buildDashboard(generated,input,metrics);
   if(!dashboard)throw new AiFailure("invalid_output");
-  return {report:{dashboard},metrics,model:config.model};
+  const [measured]=calls;
+  return {report:{dashboard},model:config.model,processing:{promptMs,apiMs:measured.elapsedMs,reasoningEffort:"medium" as const,
+    validationMs:Math.round(performance.now()-validationStarted),usage:measured.usage,inputBytes:measured.inputBytes,
+    conservativeUsd:budget.used,maximumUsd:measured.maximumUsd}};
 }
 
 export async function generateAiReport(e:Evaluation,{force=false,cacheOnly=false,withKnowledge=true,transport=fetch,
@@ -110,9 +117,9 @@ export async function generateAiReport(e:Evaluation,{force=false,cacheOnly=false
   {force?:boolean;cacheOnly?:boolean;withKnowledge?:boolean;transport?:typeof fetch;cacheDir?:string;auditDir?:string;
     maxUsd?:number;onEstimate?:Budget["onEstimate"];onRun?:(id:string)=>void;dataSource?:"local"|"test"}={}):Promise<Result>{
   const config=configured(cacheOnly);
-  const input=dashboardInput(e,withKnowledge);
+  const metrics=dashboardMetrics(e),input=dashboardInput(e,withKnowledge,metrics),request=dashboardRequest(input,withKnowledge);
   const fingerprint=createHash("sha256").update(JSON.stringify([Object.entries(e.answers).sort(),Object.entries(e.attributes).sort()])).digest("hex");
-  const key=createHash("sha256").update(JSON.stringify([input,config.model,"medium","programmatic-v1",dataSource])).digest("hex");
+  const key=createHash("sha256").update(JSON.stringify([request,config.model,"medium","programmatic-v1",dataSource])).digest("hex");
   const cache=join(cacheDir,key+".json");
   if(!cacheOnly){
     const inFlight=pending.get(cache);
@@ -136,8 +143,8 @@ export async function generateAiReport(e:Evaluation,{force=false,cacheOnly=false
     let outcome:string="not_completed";
     const recordOutcome=()=>durable(audit,"outcome.json",JSON.stringify({outcome,validation:"programmatic",elapsedMs:Date.now()-started,conservativeUsd:budget.used,ceiling:budget.ceiling,calls},null,2));
     try{
-      const generated=await send("generate",dashboardPrompt(withKnowledge),input,dashboardSchema);
-      const metrics=dashboardMetrics(e),dashboard=buildDashboard(generated,input,metrics);
+      const generated=await send("generate",request.instructions,request.input,dashboardSchema);
+      const dashboard=buildDashboard(generated,input,metrics);
       if(!dashboard)throw new AiFailure("invalid_output");
       const report:PublicReport={dashboard};
       await mkdir(cacheDir,{recursive:true,mode:0o700});

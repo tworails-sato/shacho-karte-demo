@@ -1,5 +1,5 @@
 import { styleDefinitions, V3_VERSION } from "./questions";
-import type { Evaluation } from "./engine";
+import type { ScoredEvaluation } from "./engine";
 
 export const DASHBOARD_VERSION="v3_dashboard_1";
 export const powerDefinitions=[
@@ -8,7 +8,7 @@ export const powerDefinitions=[
   {id:"organization",name:"組織構築力",color:"#84507a",themes:["investment","function","internal","organization"]},
   {id:"management",name:"経営推進力",color:"#8b5b23",themes:["decision","management","risk","continuity"]},
 ] as const;
-export function scoreStyles(codes:Evaluation["codes"]){
+export function scoreStyles(codes:ScoredEvaluation["codes"]){
   const axes=[["q7",40],["q8",30],["q9",30]] as const;
   const valid=axes.flatMap(([qid,weight])=>{
     const value=codes[qid];
@@ -23,7 +23,7 @@ export function scoreStyles(codes:Evaluation["codes"]){
   return {scores:scores.map(({index:_index,...s})=>s),main:ranked[0]?.id??null,sub:ranked[1]?.id??null,
     tied:ranked.filter(s=>s.points===ranked[0]?.points).map(s=>s.id),valid:valid.length};
 }
-export function scorePowers(themes:Evaluation["themes"]){
+export function scorePowers(themes:ScoredEvaluation["themes"]){
   return powerDefinitions.map(category=>{
     const rows=category.themes.map(id=>{
       const theme=themes.find(t=>t.id===id);
@@ -36,10 +36,11 @@ export function scorePowers(themes:Evaluation["themes"]){
     return {id:category.id,name:category.name,color:category.color,themes:rows,average,rank,coverage:scores.length};
   });
 }
-export function dashboardMetrics(e:Evaluation){
+export function dashboardMetrics(e:ScoredEvaluation){
   return {styles:scoreStyles(e.codes),powers:scorePowers(e.themes)};
 }
-export function comparisonRecord(e:Evaluation,metrics:ReturnType<typeof dashboardMetrics>,source:"local"|"test",completedAt:string,responseFingerprint:string){
+export type DashboardMetrics=ReturnType<typeof dashboardMetrics>;
+export function comparisonRecord(e:ScoredEvaluation,metrics:DashboardMetrics,source:"local"|"test",completedAt:string,responseFingerprint:string){
   return {questionVersion:V3_VERSION,scoringVersion:DASHBOARD_VERSION,completedAt,source,responseFingerprint,comparisonEligible:false,
     attributes:e.attributes,styles:metrics.styles.scores.map(({id,score})=>({id,score})),
     themes:e.themes.map(({id,score})=>({id,score})),powers:metrics.powers.map(({id,average,coverage})=>({id,average,coverage}))};

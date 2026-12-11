@@ -2,9 +2,9 @@ import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
-import { DASHBOARD_VERSION, comparisonRecord } from "./dashboard";
+import { DASHBOARD_VERSION, comparisonRecord, dashboardMetrics } from "./dashboard";
 import { V3_VERSION } from "./questions";
-import type { Evaluation } from "./engine";
+import { analyzeEvaluation, type ScoredEvaluation } from "./engine";
 import { AiFailure, assertV3GenerationConfigured, generateV3Persistent, type PublicReport } from "./ai-provider";
 
 export const V3_COOKIE="karte_v3_owner";
@@ -29,7 +29,7 @@ function limit(value:string|undefined,fallback:number,max:number){
   const n=Number(value);
   return Number.isSafeInteger(n)&&n>=1&&n<=max?n:fallback;
 }
-export function answerFingerprint(e:Evaluation){
+export function answerFingerprint(e:ScoredEvaluation){
   return hash(JSON.stringify([V3_VERSION,DASHBOARD_VERSION,Object.entries(e.answers).sort().map(([k,v])=>[k,Array.isArray(v)?[...v].sort():v]),Object.entries(e.attributes).sort()]));
 }
 function requestIpHash(request:NextRequest){
@@ -53,16 +53,23 @@ export async function linkV3Contact(token:string,id:string,contact:{companyName:
   if(error)throw error;
   return Boolean(data);
 }
-export async function persistentV3Result(request:NextRequest,e:Evaluation,token:string,lookup:boolean){
+export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,token:string,lookup:boolean,scoringMs=0){
+  const started=performance.now();
   const db=v3Db(), owner=ownerHash(token), fingerprint=answerFingerprint(e), env=environment();
-  const existing=await db.from("v3_diagnoses").select("id,status,created_at").eq("environment",env).eq("owner_hash",owner).eq("answer_hash",fingerprint).maybeSingle();
-  if(existing.error)throw existing.error;
   const state=(status:string,id:string,createdAt?:string)=>status==="complete"?{url:`/v3/result/${id}`}:{
     code:status==="generating"&&(!createdAt||Date.now()-Date.parse(createdAt)<180_000)?"in_progress":"previous_failure",status:409
   };
-  if(existing.data)return state(existing.data.status,existing.data.id,existing.data.created_at);
-  if(lookup)return {code:"not_cached",status:404};
-  assertV3GenerationConfigured();
+  let preflightFailure:unknown;
+  if(!lookup)try{assertV3GenerationConfigured();}catch(error){preflightFailure=error;}
+  if(lookup||preflightFailure){
+    const existing=await db.from("v3_diagnoses").select("id,status,created_at").eq("environment",env).eq("owner_hash",owner).eq("answer_hash",fingerprint).maybeSingle();
+    if(existing.error)throw existing.error;
+    if(existing.data)return state(existing.data.status,existing.data.id,existing.data.created_at);
+    if(preflightFailure)throw preflightFailure;
+    return {code:"not_cached",status:404};
+  }
+  // The reservation RPC already checks for an existing diagnosis atomically.
+  const reservationStarted=performance.now();
   const reservation=await db.rpc("v3_reserve_diagnosis",{
     p_owner:owner,p_answer:fingerprint,p_ip:requestIpHash(request),p_environment:env,
     p_day_limit:limit(process.env.V3_DAILY_LIMIT,env==="preview"?5:30,500),
@@ -74,14 +81,19 @@ export async function persistentV3Result(request:NextRequest,e:Evaluation,token:
   if(status==="limited")return {code:"rate_limited",status:429};
   if(status!=="reserved")return state(status,id);
   try{
-    const {report,metrics,model}=await generateV3Persistent(e);
+    const reserved=performance.now(), metrics=dashboardMetrics(e), analysis=analyzeEvaluation(e);
+    const knowledgeMs=Math.round(performance.now()-reserved);
+    const {report,model,processing}=await generateV3Persistent(analysis,metrics);
     const completed=new Date().toISOString();
+    const timing={...processing,scoringMs,knowledgeMs,reservationMs:Math.round(reserved-reservationStarted)};
+    const saveStarted=performance.now();
     const saved=await db.from("v3_diagnoses").update({
-      status:"complete",result_json:report,scores_json:{...comparisonRecord(e,metrics,"local",completed,fingerprint),source:env},
+      status:"complete",result_json:report,scores_json:{...comparisonRecord(e,metrics,"local",completed,fingerprint),source:env,processing:timing},
       completed_at:completed,model
     }).eq("id",id).eq("environment",env).eq("status","generating").select("id").single();
     if(saved.error)throw saved.error;
-    return {url:`/v3/result/${id}`};
+    console.info("v3.processing",{id,environment:env,...timing,saveMs:Math.round(performance.now()-saveStarted),serverMs:Math.round(performance.now()-started)+scoringMs});
+    return {url:`/v3/result/${id}`,report};
   }catch(error){
     await db.from("v3_diagnoses").update({status:"failed"}).eq("id",id).eq("environment",env).eq("status","generating");
     throw error;

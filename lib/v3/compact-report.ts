@@ -1,6 +1,7 @@
 import "server-only";
-import { makeAiInput, matches, prohibited, REPORT_SECTIONS, type AiReport, type Section } from "./ai-report";
+import { answerObservations, matches, prohibited, REPORT_SECTIONS, type AiReport, type Section } from "./ai-report";
 import { type Evaluation } from "./engine";
+import { V3_VERSION } from "./questions";
 import { knowledge } from "./knowledge";
 
 export const COMPACT_VERSION="v3_compact_5";
@@ -19,15 +20,14 @@ export const compactSchema=obj({
 
 const always=["q1","q2","q3","q4","q5","q6","q7","q8","q9"];
 export function compactInput(e:Evaluation,withKnowledge:boolean){
-  const old=makeAiInput(e,false);
   const eligible=e.rules.filter(r=>r.fired);
   const allowed=new Set([...eligible.map(r=>r.id),...knowledge.filter(k=>/^P[1-5]$/.test(k.id)||eligible.length&&k.id.startsWith("AUX-")).map(k=>k.id)]);
   const rules=new Map(e.rules.map(r=>[r.id,r]));
   const conditions=(items:{id:string;result:string;label:string}[])=>items.map(c=>[c.id,c.result,c.label]);
   return {
-    versions:{...old.versions,prompt:COMPACT_VERSION},
+    versions:{questions:V3_VERSION,logic:e.logicVersion,knowledge:null,prompt:COMPACT_VERSION},
     attributes:Object.fromEntries(Object.entries(e.attributes).filter(([,v])=>v)),
-    observations:old.observations.map(({id,question,meaning,state,multiple,purpose})=>({id,question,answer:meaning,state,...(multiple?{multiple:true}:{}),...(purpose?{purpose}:{})})),
+    observations:answerObservations(e).filter(o=>o.state!=="not_asked").map(({id,question,meaning,state,multiple,purpose})=>({id,question,answer:meaning,state,...(multiple?{multiple:true}:{}),...(purpose?{purpose}:{})})),
     style:{status:e.style.status,main:e.style.main?.name??null,roles:e.style.stages.map(({id,role,style})=>[id,role,style?.name??null])},
     themes:e.themes.map(({id,name,score,valid,questions})=>({id,name,score,valid,questions})),
     domains:e.domains.map(({name,score,coverage,ids})=>({name,score,coverage,ids})),

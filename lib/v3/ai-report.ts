@@ -28,9 +28,9 @@ const staffIds=new Set(["q10","q11","q12","q13","q14","q16","q18","q27","q28","q
 const valuesOf=(v:Answers[string]|undefined)=>v===undefined?[]:Array.isArray(v)?v:[v];
 const questions=[...commonQuestions,...additionalQuestions];
 
-export function makeAiInput(e:Evaluation,withKnowledge=true) {
+export function answerObservations(e:Evaluation) {
   const selected=new Set([...commonQuestions.map(q=>q.id),...e.additional.map(q=>q.id)]);
-  const observations=questions.map((q,i)=>{
+  return questions.map((q,i)=>{
     const raw=e.answers[q.id], codes=valuesOf(e.codes[q.id]);
     let state: string = !selected.has(q.id)?"not_asked":raw===undefined?"missing":"answered";
     if(codes.length&&codes.every(v=>v==="unknown"||v==="na"||v==="no-opportunity"))state="unobserved";
@@ -39,6 +39,9 @@ export function makeAiInput(e:Evaluation,withKnowledge=true) {
     return {id:q.id,question:q.text,values:valuesOf(raw),meaning:raw===undefined?null:answerLabel(q.id,raw,additionalQuestions),
       purpose:questionPurposes[definition.id],state,multiple:!!q.multiple};
   });
+}
+export function makeAiInput(e:Evaluation,withKnowledge=true) {
+  const observations=answerObservations(e);
   return {
     versions:{questions:V3_QUESTION_VERSION,logic:V3_LOGIC_VERSION,knowledge:withKnowledge?knowledgeStatus.sourceHash:null,prompt:PROMPT_VERSION},
     attributes:e.attributes, observations:observations.filter(o=>o.state!=="not_asked"),

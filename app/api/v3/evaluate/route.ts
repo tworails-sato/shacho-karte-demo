@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { chooseAdditional, evaluate, validateInput } from "@/lib/v3/engine";
+import { analyzeEvaluation, chooseAdditional, scoreEvaluation, validateInput } from "@/lib/v3/engine";
+import { dashboardMetrics } from "@/lib/v3/dashboard";
 import { validateDraftAnswers } from "@/lib/v3/answer-data";
 import { commonQuestions, V3_VERSION } from "@/lib/v3/questions";
 import { AiFailure, generateAiReport } from "@/lib/v3/ai-provider";
@@ -36,21 +37,24 @@ export async function POST(request: NextRequest) {
     return res;
   }
   if(body.action!=="generate"&&body.action!=="lookup"&&!debug)return json({code:"unknown_action"},400);
+  const scoringStarted=performance.now();
   if(validateInput(answers,attributes).length)return json({code:"incomplete"},400);
+  const scored=scoreEvaluation(answers,attributes);
   try{
-    const evaluation=evaluate(answers,attributes);
     if(!local){
       const token=request.cookies.get(V3_COOKIE)?.value;
-      if(!isV3Token(token))return json({code:body.action==="lookup"?"not_cached":"owner_missing"},body.action==="lookup"?404:409);
-      const result=await persistentV3Result(request,evaluation,token,body.action==="lookup");
-      return "url" in result?json({resultUrl:result.url}):json({code:result.code},result.status);
+      if(!isV3Token(token))return json({code:"owner_missing"},409);
+      const lookup=body.action==="lookup";
+      const result=await persistentV3Result(request,scored,token,lookup,Math.round(performance.now()-scoringStarted));
+      return "url" in result?json({resultUrl:result.url,...("report" in result?{report:result.report}:{})}):
+        json({code:result.code,...(lookup?{scores:dashboardMetrics(scored)}:{})},result.status);
     }
-    return json(await generateAiReport(evaluation,{force:debug&&body.force===true,cacheOnly:body.action==="lookup",withKnowledge:!debug||body.withKnowledge!==false,dataSource:debug?"test":"local"}));
+    return json(await generateAiReport(analyzeEvaluation(scored),{force:debug&&body.force===true,cacheOnly:body.action==="lookup",withKnowledge:!debug||body.withKnowledge!==false,dataSource:debug?"test":"local"}));
   }
   catch(err){
     if(err instanceof AiFailure){
       const status=err.code==="not_cached"?404:err.code==="not_configured"?503:err.code==="timeout"?504:502;
-      return json({code:err.code,...(err.code==="not_configured"?{providerCalled:false}:{})},status);
+      return json({code:err.code,...(err.code==="not_configured"?{providerCalled:false}:{}),...(body.action==="lookup"?{scores:dashboardMetrics(scored)}:{})},status);
     }
     return json({code:"generation_failed"},500);
   }
