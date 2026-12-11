@@ -17,21 +17,6 @@ const v3Features=[
   {number:"04",title:"無料フィードバック面談",body:"診断結果をもとに、今の経営課題と優先順位を一緒に整理します。"}
 ];
 const samplePowers=[["ビジネスモデル力","C","2.75"],["市場開発力","B","3.00"],["組織構築力","C","2.50"],["経営推進力","B","3.25"]];
-function V3RadarSample(){
-  const scores=[3,2.5,2.5,3,3.5,3,2.5,3,2.5,2.5,2,3,3,3.5,3,3.5];
-  const points=(values:number[])=>values.map((value,i)=>{
-    const a=Math.PI*i/8-Math.PI/2;
-    return [160+Math.cos(a)*value*28,128+Math.sin(a)*value*28].join(",");
-  }).join(" ");
-  return <svg viewBox="0 0 320 256" className="radar-svg" role="img" aria-label="架空の回答を用いた16テーマの結果見本">
-    {[1,2,3,4].map(level=><polygon key={level} points={points(scores.map(()=>level))} fill="none" stroke="#cddce1"/>)}
-    {scores.map((_,i)=>{
-      const a=Math.PI*i/8-Math.PI/2;
-      return <line key={i} x1="160" y1="128" x2={160+Math.cos(a)*112} y2={128+Math.sin(a)*112} stroke={["#08776e","#27638b","#84507a","#8b5b23"][Math.floor(i/4)]} opacity=".5"/>;
-    })}
-    <polygon points={points(scores)} fill="#3ecf9e" fillOpacity=".25" stroke="#0f766e" strokeWidth="2"/>
-  </svg>;
-}
 
 const knowSectionHtml = "<section class=\"know\" id=\"know\">\n  <div class=\"know-in\">\n    <div class=\"eyebrow\">WHAT YOU GET</div>\n    <h2 class=\"sec-ttl\">社長カルテで、わかること</h2>\n    <p class=\"sec-lead\">経営者が向き合う「カネ・モノ・ヒト」。そのどこに、いま優先して手を打つべきかを整理します。</p>\n\n    <div class=\"kmh\">\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">カネ</span>\n          <span>\n            <span class=\"kmh-en\">SALES</span>\n            <span class=\"kmh-theme\">売上の伸ばし方</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">目指す売上に対して、<br>いま一番効くのはどれか。</div>\n          <div class=\"kmh-state\">打ち手は見えている。でも、目標の規模感で考えると優先順位が変わる。</div>\n          <div class=\"kmh-desc\">課題を新しく見つけるのではなく、<b>すでに見えている課題の順番</b>を、約800名の成長企業と比べて示します。</div>\n        </div>\n      </div>\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">モノ</span>\n          <span>\n            <span class=\"kmh-en\">BUSINESS</span>\n            <span class=\"kmh-theme\">事業の広げ方</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">次のステージに行くために、<br>何を仕込むか。</div>\n          <div class=\"kmh-state\">広げたい方向は見えている。そこに向けて、今どの順番で仕込むかを整理する。</div>\n          <div class=\"kmh-desc\">拡大の前提が整っているか。<b>どこから着手すれば無理なく広げられるか</b>を、マイルストーンとして整理します。</div>\n        </div>\n      </div>\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">ヒト</span>\n          <span>\n            <span class=\"kmh-en\">ORGANIZATION</span>\n            <span class=\"kmh-theme\">組織と採用</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">3年後の組織を、<br>今の体制でつくれるか。</div>\n          <div class=\"kmh-state\">目指す規模に必要な組織像と、今とのギャップを整理する。</div>\n          <div class=\"kmh-desc\">現場との認識のズレは、どこで生まれているか。<b>採用が機能しない要素</b>も含めて可視化します。</div>\n        </div>\n      </div>\n\n    </div>\n\n    <div class=\"know-foot\">\n      課題が見えていない社長は、ほとんどいません。必要なのは、目指す姿から逆算して<br>\n      <b>「今やるべきこと」</b>の優先順位を決めることです。\n    </div>\n\n  </div>\n</section>";
 
@@ -415,16 +400,16 @@ export default function HomePage() {
               <span className="kv-title-line">社長ひとりで伸ばす経営から、</span>
               <span className="kv-title-line"><span className="u">組織で伸ばす経営へ。</span></span>
             </h1>
-            <h2 className="kv-lead">{v3?<span className="kv-lead-emphasis"><strong>経営実学とAI</strong>で回答を横断分析し、経営の強みと次に優先して取り組むことを整理します。</span>:<>
+            <h2 className="kv-lead">
               <span className="kv-lead-emphasis"><strong>800人の社長</strong>が実際にぶつかって乗り越えてきた<strong className="kv-lead-key">「成長の壁」</strong></span>と比較して、次に来る壁や、いまの備えを確かめられる経営診断です。
-            </>}</h2>
-            {v3?<div className="kv-proof-hero">{[["38〜40","問","登録不要の無料診断"],["7","タイプ","経営スタイル"],["4","つ","経営力を可視化"]].map(([number,unit,caption])=><div key={number} className="kv-proof-hero-item"><span className="kv-proof-hero-num">{number}<small>{unit}</small></span><span className="kv-proof-hero-lbl">{caption}</span></div>)}</div>:<div className="kv-proof-hero">
+            </h2>
+            <div className="kv-proof-hero">
               <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">9<small>割が</small></span><span className="kv-proof-hero-lbl">「課題が整理できた」<br />と精度に満足</span><span className="kv-proof-hero-context">※受検後アンケート回答者<span>（有効数約50名）</span></span></div>
               <div className="kv-proof-hero-item"><span className="kv-proof-hero-num"><small>約</small>800<small>名</small></span><span className="kv-proof-hero-lbl">の経営者データと比較</span><span className="kv-proof-hero-context" aria-hidden="true" /></div>
               <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">5<small>分</small></span><span className="kv-proof-hero-lbl">で完了・無料</span><span className="kv-proof-hero-context" aria-hidden="true" /></div>
-            </div>}
+            </div>
             <PrimaryCta href={start}/>
-            <p className="kv-note">{v3?"約5〜10分 ／ 登録不要":"診断はわずか5分 ／ 登録不要"}</p>
+            <p className="kv-note">診断はわずか5分 ／ 登録不要</p>
           </div>
 
           <div className="kv-card">
@@ -432,16 +417,17 @@ export default function HomePage() {
               <span className="kv-card-ttl">16テーマ レーダーチャート</span>
               <span className="kv-card-tag">結果サンプル</span>
             </div>
-            <div className="kv-card-sub">{v3?"4つの経営力を、16テーマの実践状況から確認":"あなたのスコアを、成長企業の目安・過去受検者平均と比較"}</div>
-            {v3?<V3RadarSample/>:<RadarSample />}
+            <div className="kv-card-sub">あなたのスコアを、成長企業の目安・過去受検者平均と比較</div>
+            <RadarSample />
             <div className="kv-legend">
-              <span><i style={{ background: "#3ecf9e" }} />{v3?"架空の回答を使った表示例":"社長のスコア"}</span>
-              {!v3&&<span><i style={{ background: "#f0a63e" }} />受検者平均</span>}
+              <span><i style={{ background: "#3ecf9e" }} />社長のスコア</span>
+              <span><i style={{ background: "#f0a63e" }} />受検者平均</span>
             </div>
           </div>
         </div>
       </section>
 
+      {v3&&<aside className="sec-in px-5 py-5 text-sm leading-relaxed" aria-label="現在の無料診断について"><strong>現在の無料診断：社長カルテ Light V3（38〜40問・約5〜10分）</strong><br/>上のグラフは旧版の見本です。V3の結果はご回答をもとに分析し、過去受検者との平均比較や順位は表示しません。</aside>}
       <div dangerouslySetInnerHTML={{ __html: v3?knowSectionHtml.replace("を、約800名の成長企業と比べて示します。","を、回答を横断して整理します。"):knowSectionHtml }} />
 
       <section className="sec bg" id="flow">

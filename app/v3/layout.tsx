@@ -7,7 +7,7 @@ import "./v3.css";
 import "./v3-polish.css";
 import { isV3Local,v3Enabled } from "@/lib/v3/release";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title:"社長カルテ Light V3 ローカル検証", robots:{index:false,follow:false}, referrer:"no-referrer", description:"社長カルテ Light V3のローカル検証用プロトタイプ" };
+export const metadata: Metadata = { title:"社長カルテ Light V3｜経営診断", robots:{index:false,follow:false}, referrer:"no-referrer", description:"社長カルテ Light V3の無料経営診断" };
 export default async function V3Layout({children}:{children:React.ReactNode}) {
   const host=(await headers()).get("host") || "";
   const local=isV3Local(host);
