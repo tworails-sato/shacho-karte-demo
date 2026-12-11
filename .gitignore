@@ -10,3 +10,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+/.v3-private/
+/.codex-tmp-files/
+/lib/v3/knowledge-data.json
+/lib/v3/knowledge-rules.private.json
+/lib/v3/question-purpose.json
+/lib/v3/reference/
+/outputs/
+/outputs/shacho-karte-light-v3-live-ai-quality-review.md
+/outputs/shacho-karte-light-v3-self-assessment-quality-review.md

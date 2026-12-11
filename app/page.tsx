@@ -1,6 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Handshake, LayoutDashboard, MessagesSquare } from "lucide-react";
+import type { Metadata } from "next";
+
+export const dynamic="force-dynamic";
+export function generateMetadata():Metadata{
+  if(process.env.V3_ENABLED!=="1")return {};
+  const title="社長カルテ Light V3｜経営の現在地がわかる無料診断";
+  const description="38〜40問で、7つの経営スタイルと4つの経営力を可視化。経営実学とAIが回答を横断分析します。登録不要。";
+  return {title,description,openGraph:{title,description,images:[]},twitter:{title,description,images:[]}};
+}
+const v3Features=[
+  {number:"01",title:"7つの経営者タイプ",body:"判断や行動の回答から、メインタイプと補足となる傾向を確認できます。"},
+  {number:"02",title:"4つの経営力と16テーマ",body:"事業・市場・組織・経営推進の実践状況を、ランクとレーダーチャートで捉えます。"},
+  {number:"03",title:"経営実学とAIの横断分析",body:"目標、経営行動、会社の状態を照らし、強み・注意点・盲点を根拠とともに整理します。"},
+  {number:"04",title:"無料フィードバック面談",body:"診断結果をもとに、今の経営課題と優先順位を一緒に整理します。"}
+];
+const samplePowers=[["ビジネスモデル力","C","2.75"],["市場開発力","B","3.00"],["組織構築力","C","2.50"],["経営推進力","B","3.25"]];
 
 const knowSectionHtml = "<section class=\"know\" id=\"know\">\n  <div class=\"know-in\">\n    <div class=\"eyebrow\">WHAT YOU GET</div>\n    <h2 class=\"sec-ttl\">社長カルテで、わかること</h2>\n    <p class=\"sec-lead\">経営者が向き合う「カネ・モノ・ヒト」。そのどこに、いま優先して手を打つべきかを整理します。</p>\n\n    <div class=\"kmh\">\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">カネ</span>\n          <span>\n            <span class=\"kmh-en\">SALES</span>\n            <span class=\"kmh-theme\">売上の伸ばし方</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">目指す売上に対して、<br>いま一番効くのはどれか。</div>\n          <div class=\"kmh-state\">打ち手は見えている。でも、目標の規模感で考えると優先順位が変わる。</div>\n          <div class=\"kmh-desc\">課題を新しく見つけるのではなく、<b>すでに見えている課題の順番</b>を、約800名の成長企業と比べて示します。</div>\n        </div>\n      </div>\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">モノ</span>\n          <span>\n            <span class=\"kmh-en\">BUSINESS</span>\n            <span class=\"kmh-theme\">事業の広げ方</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">次のステージに行くために、<br>何を仕込むか。</div>\n          <div class=\"kmh-state\">広げたい方向は見えている。そこに向けて、今どの順番で仕込むかを整理する。</div>\n          <div class=\"kmh-desc\">拡大の前提が整っているか。<b>どこから着手すれば無理なく広げられるか</b>を、マイルストーンとして整理します。</div>\n        </div>\n      </div>\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">ヒト</span>\n          <span>\n            <span class=\"kmh-en\">ORGANIZATION</span>\n            <span class=\"kmh-theme\">組織と採用</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">3年後の組織を、<br>今の体制でつくれるか。</div>\n          <div class=\"kmh-state\">目指す規模に必要な組織像と、今とのギャップを整理する。</div>\n          <div class=\"kmh-desc\">現場との認識のズレは、どこで生まれているか。<b>採用が機能しない要素</b>も含めて可視化します。</div>\n        </div>\n      </div>\n\n    </div>\n\n    <div class=\"know-foot\">\n      課題が見えていない社長は、ほとんどいません。必要なのは、目指す姿から逆算して<br>\n      <b>「今やるべきこと」</b>の優先順位を決めることです。\n    </div>\n\n  </div>\n</section>";
 
@@ -81,15 +97,16 @@ function RadarSample({ dark = false }: { dark?: boolean }) {
   );
 }
 
-function PrimaryCta({ children = "無料で診断をはじめる" }: { children?: string }) {
+function PrimaryCta({ children = "無料で診断をはじめる",href }: { children?: string;href:string }) {
   return (
-    <Link className="kv-cta" href="/basic-info">
+    <Link className="kv-cta" href={href}>
       {children}
     </Link>
   );
 }
 
 export default function HomePage() {
+  const v3=process.env.V3_ENABLED==="1",start=v3?"/v3/assessment":"/basic-info";
   return (
     <main className="karte-lp">
       <style>{`
@@ -364,9 +381,9 @@ export default function HomePage() {
             <a href="#result">結果イメージ</a>
             <a href="#after-follow">アフターフォロー</a>
             <a href="#partner" className="hd-partner">社長カルテOEM</a>
-            <Link href="/basic-info" className="hd-cta">診断を始める</Link>
+            <Link href={start} className="hd-cta">診断を始める</Link>
           </nav>
-          <Link href="/basic-info" className="hd-cta hd-cta-m">診断を始める</Link>
+          <Link href={start} className="hd-cta hd-cta-m">診断を始める</Link>
           <div className="hd-burger" aria-label="メニュー">
             <span />
             <span />
@@ -391,7 +408,7 @@ export default function HomePage() {
               <div className="kv-proof-hero-item"><span className="kv-proof-hero-num"><small>約</small>800<small>名</small></span><span className="kv-proof-hero-lbl">の経営者データと比較</span><span className="kv-proof-hero-context" aria-hidden="true" /></div>
               <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">5<small>分</small></span><span className="kv-proof-hero-lbl">で完了・無料</span><span className="kv-proof-hero-context" aria-hidden="true" /></div>
             </div>
-            <PrimaryCta />
+            <PrimaryCta href={start}/>
             <p className="kv-note">診断はわずか5分 ／ 登録不要</p>
           </div>
 
@@ -410,7 +427,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div dangerouslySetInnerHTML={{ __html: knowSectionHtml }} />
+      {v3&&<aside className="sec-in px-5 py-5 text-sm leading-relaxed" aria-label="現在の無料診断について"><strong>現在の無料診断：社長カルテ Light V3（38〜40問・約5〜10分）</strong><br/>上のグラフは旧版の見本です。V3の結果はご回答をもとに分析し、過去受検者との平均比較や順位は表示しません。</aside>}
+      <div dangerouslySetInnerHTML={{ __html: v3?knowSectionHtml.replace("を、約800名の成長企業と比べて示します。","を、回答を横断して整理します。"):knowSectionHtml }} />
 
       <section className="sec bg" id="flow">
         <div className="sec-in">
@@ -418,14 +436,14 @@ export default function HomePage() {
           <h2 className="sec-ttl">アセスメントの流れ</h2>
           <p className="sec-desc">スマートフォンからでも、経営の現在地を短時間で整理できます。</p>
           <div className="flow">
-            <div className="flow-step"><div className="flow-num">STEP 01</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></div><div className="flow-h">基本情報を入力</div></div>
-            <div className="flow-step"><div className="flow-num">STEP 02</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="m9 14 2 2 4-4" /></svg></div><div className="flow-h">設問48問に回答</div></div>
+            <div className="flow-step"><div className="flow-num">STEP 01</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></div><div className="flow-h">{v3?"会社情報を入力（任意）":"基本情報を入力"}</div></div>
+            <div className="flow-step"><div className="flow-num">STEP 02</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="m9 14 2 2 4-4" /></svg></div><div className="flow-h">{v3?"設問38〜40問に回答":"設問48問に回答"}</div></div>
             <div className="flow-step"><div className="flow-num">STEP 03</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><rect x="7" y="12" width="3" height="5" /><rect x="12" y="8" width="3" height="9" /><rect x="17" y="5" width="3" height="12" /></svg></div><div className="flow-h">結果画面で強み・課題を確認</div></div>
             <div className="flow-step">
               <div className="flow-num">STEP 04</div>
               <div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" /><path d="M8 9h8" /><path d="M8 13h5" /></svg></div>
-              <div className="flow-h">個別解説（30分・無料）を申し込む</div>
-              <a className="service-link mt-3 inline-block text-sm" href="https://www.t-rails.com/contact?type=karte" target="_blank" rel="noopener">申し込みはこちら</a>
+              <div className="flow-h">{v3?"結果から無料フィードバック面談を申し込む":"個別解説（30分・無料）を申し込む"}</div>
+              {!v3&&<a className="service-link mt-3 inline-block text-sm" href="https://www.t-rails.com/contact?type=karte" target="_blank" rel="noopener">申し込みはこちら</a>}
             </div>
           </div>
         </div>
@@ -437,7 +455,7 @@ export default function HomePage() {
           <h2 className="sec-ttl">売上を上げるための「次の一手」がわかる</h2>
           <p className="sec-desc">スコアを並べるだけではなく、経営者が次に整理すべきテーマを見つけるためのアセスメントです。</p>
           <div className="feat">
-            {features.map((feature) => (
+            {(v3?v3Features:features).map((feature) => (
               <div className="feat-card" key={feature.number}>
                 <div className="feat-no">{feature.number}</div>
                 <div>
@@ -455,7 +473,11 @@ export default function HomePage() {
           <div className="eyebrow">RESULT SAMPLE</div>
           <h2 className="sec-ttl">結果は、次の意思決定のための資料になる</h2>
           <p className="sec-desc">レーダーチャートとスコア表で、強み・差分・優先度を一画面で確認できます。</p>
-          <div className="result-full">
+          {v3?<div className="result-full">
+            <div className="result-full-head"><div><span className="result-full-tag">架空の結果サンプル</span><span className="result-full-ttl">価値創造タイプ</span></div></div>
+            <div className="result-full-body"><dl className="result-scores">{samplePowers.map(([name,rank,score])=><div className="score-row" key={name}><dt>{name}</dt><dd>{rank}　{score} / 4</dd></div>)}</dl></div>
+            <p className="result-full-note">7タイプの傾向、4つの経営力と16テーマ、強み・注意点・経営の盲点を表示します。受検者平均との比較ではありません。</p>
+          </div>:<div className="result-full">
             <div className="result-full-head">
               <div><span className="result-full-tag">結果サンプル</span><span className="result-full-ttl">16テーマ アセスメント結果</span></div>
               <div className="result-full-score">総合スコア <b>107</b><span>/ 192</span></div>
@@ -473,7 +495,7 @@ export default function HomePage() {
               </div>
             </div>
             <p className="result-full-note">レーダーチャートで、社長のスコア・成長企業の目安・過去受検者平均を重ねて表示。感覚ではなく、相対的な位置づけで経営を捉えられます。<br />社長カルテ Grande では、業種別・規模別・近しい社長タイプとの比較も可能です。</p>
-          </div>
+          </div>}
         </div>
       </section>
 
@@ -540,7 +562,7 @@ export default function HomePage() {
               <p className="after-p mt-4">まず無料診断と個別解説（30分）を受けた方が、ご希望に応じてお申し込みいただけます</p>
             </div>
             <div className="mt-8 text-center">
-              <PrimaryCta>まず無料診断を受ける</PrimaryCta>
+              <PrimaryCta href={start}>まず無料診断を受ける</PrimaryCta>
               <p className="mt-4 text-sm">
                 <a className="service-link" href="https://www.t-rails.com/contact?type=karte" target="_blank" rel="noopener">診断を受けたことがある方は、こちらからご相談ください →</a>
               </p>
@@ -555,10 +577,10 @@ export default function HomePage() {
           <h2 className="sec-ttl">よくある質問</h2>
           <div className="faq">
             <div className="faq-item"><div className="faq-q">できていないことを、ダメ出しされるのですか？</div><div className="faq-a">いいえ。社長カルテは、スコアの良し悪しを評価するものではありません。あくまで「いま優先すべきテーマ」を相対的に明らかにするための診断です。スコアは、伸びしろの発見にすぎません。</div></div>
-            <div className="faq-item"><div className="faq-q">相対比較とは、何との比較ですか？どこまで信用できますか？</div><div className="faq-a">社長カルテが有する過去の診断者データ（業種・規模別）との比較です。診断や設問ロジックには、およそ800名分の成長企業の経営者の声を採用・体系化しております。</div></div>
+            {v3?<div className="faq-item"><div className="faq-q">スコアは他の受検者との比較ですか？</div><div className="faq-a">いいえ。スコアは自己回答に基づく実践段階です。他の受検者の平均や順位は表示しません。</div></div>:<div className="faq-item"><div className="faq-q">相対比較とは、何との比較ですか？どこまで信用できますか？</div><div className="faq-a">社長カルテが有する過去の診断者データ（業種・規模別）との比較です。診断や設問ロジックには、およそ800名分の成長企業の経営者の声を採用・体系化しております。</div></div>}
             <div className="faq-item"><div className="faq-q">本当に無料ですか？</div><div className="faq-a">WEB診断は完全無料・登録不要です。より深く、詳細な分析をする場合には、別途「社長カルテ詳細版」がございます。</div></div>
             <div className="faq-item"><div className="faq-q">社長以外でも受検は可能ですか？</div><div className="faq-a">可能です。ただし経営者専用の設問が中心となりますので、精度の高い結果をお返しするのが難しい場合がございます。</div></div>
-            <div className="faq-item"><div className="faq-q">忙しくて時間がとれないのですが、どれくらいかかりますか？</div><div className="faq-a">診断自体は選択式のため、5分程度で完了します。また、途中保存も可能です。</div></div>
+            <div className="faq-item"><div className="faq-q">忙しくて時間がとれないのですが、どれくらいかかりますか？</div><div className="faq-a">{v3?"38〜40問の選択式で、所要時間は約5〜10分です。回答は同じブラウザから再開できます。":"診断自体は選択式のため、5分程度で完了します。また、途中保存も可能です。"}</div></div>
             <div className="faq-item"><div className="faq-q">自分の顧客や知り合いに紹介したいのですが、大丈夫ですか？</div><div className="faq-a">はい、可能です。ご自身のビジネスに活用したいという場合は、<a href="#partner" style={{ color: "var(--mint-deep)", fontWeight: 700 }}>社長カルテ Partners</a> もあわせてご覧ください。</div></div>
             <div className="faq-item"><div className="faq-q">診断のあとも続けて使う場合、費用はかかりますか？</div><div className="faq-a">アフターフォローは月額2万円（税別）です。期間の縛りはなく、いつでもやめられます。まず無料診断と個別解説（30分）を受けた方が、ご希望に応じてお申し込みいただけます。</div></div>
           </div>
@@ -587,10 +609,11 @@ export default function HomePage() {
       <section className="sec final">
         <div className="sec-in">
           <div className="eyebrow">START ASSESSMENT</div>
-          <h2 className="sec-ttl">まず5分、経営の現在地を整理しましょう</h2>
+          <h2 className="sec-ttl">{v3?"経営の現在地を整理しましょう":"まず5分、経営の現在地を整理しましょう"}</h2>
           <p className="sec-desc">迷っている論点が、受けてみると驚くほど整理されます。支援先へ案内する前の確認用としてもどうぞ。</p>
-          <PrimaryCta />
-          <p className="kv-note">診断はわずか5分 ／ 登録不要</p>
+          <PrimaryCta href={start}/>
+          <p className="kv-note">{v3?"約5〜10分 ／ 登録不要":"診断はわずか5分 ／ 登録不要"}</p>
+          {v3&&<Link className="kv-note" href="/v3/privacy">診断データの取り扱い</Link>}
         </div>
       </section>
 
