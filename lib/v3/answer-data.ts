@@ -1,7 +1,8 @@
 import revision from "./revision-questions.json";
 import { commonQuestions, attributeOptions, semanticOptions, type Answers, type Attributes, type Question } from "./questions";
 export const emptyAttributes: Attributes = { employees: "", revenue: "", years: "" };
-export type Draft = { version: string; answers: Answers; attributes: Attributes; step: number; updatedAt: string };
+export const USAGE_TERMS_VERSION="shacho_karte_usage_1";
+export type Draft = { version: string; answers: Answers; attributes: Attributes; step: number; updatedAt: string; termsVersion?:string };
 const ids=["hire-load","sales-repeat","one-on-one","right-hand","staff-motivation","numbers-recheck","venture-active","venture-resources","price-review","investment-fallback","decision-axis","strategy-told"];
 export const additionalDefinitions: Question[] = revision.additional.map((q,i)=>({id:ids[i],text:q.text,options:semanticOptions(q.labels)}));
 export function validAnswer(question: Question, value: unknown) {

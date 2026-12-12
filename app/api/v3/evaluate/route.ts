@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { analyzeEvaluation, chooseAdditional, scoreEvaluation, validateInput } from "@/lib/v3/engine";
-import { dashboardMetrics } from "@/lib/v3/dashboard";
-import { validateDraftAnswers } from "@/lib/v3/answer-data";
+import { USAGE_TERMS_VERSION, validateDraftAnswers } from "@/lib/v3/answer-data";
 import { commonQuestions, V3_VERSION } from "@/lib/v3/questions";
 import { AiFailure, generateAiReport } from "@/lib/v3/ai-provider";
 import { qaCase } from "@/lib/v3/qa-cases";
@@ -28,6 +27,8 @@ export async function POST(request: NextRequest) {
     if(!scenario)return json({code:"invalid_input"},400);
     ({answers,attributes}=scenario);
   }else if(body.version!==V3_VERSION)return json({code:"version"},409);
+  const requiresTerms=body.action==="generate"||(!local&&body.action==="prepare");
+  if(requiresTerms&&body.termsVersion!==USAGE_TERMS_VERSION)return json({code:"terms_required"},428);
   if(body.action==="prepare"){
     if(validateDraftAnswers(answers,attributes,commonQuestions).length)return json({code:"incomplete"},400);
     const res=json({questions:chooseAdditional(answers,attributes).map(({id,text,options})=>({id,text,options}))});
@@ -45,16 +46,17 @@ export async function POST(request: NextRequest) {
       const token=request.cookies.get(V3_COOKIE)?.value;
       if(!isV3Token(token))return json({code:"owner_missing"},409);
       const lookup=body.action==="lookup";
-      const result=await persistentV3Result(request,scored,token,lookup,Math.round(performance.now()-scoringStarted));
+      const result=await persistentV3Result(request,scored,token,lookup,Math.round(performance.now()-scoringStarted),
+        lookup?undefined:{version:USAGE_TERMS_VERSION,recordedAt:new Date().toISOString()});
       return "url" in result?json({resultUrl:result.url,...("report" in result?{report:result.report}:{})}):
-        json({code:result.code,...(lookup?{scores:dashboardMetrics(scored)}:{})},result.status);
+        json({code:result.code},result.status);
     }
     return json(await generateAiReport(analyzeEvaluation(scored),{force:debug&&body.force===true,cacheOnly:body.action==="lookup",withKnowledge:!debug||body.withKnowledge!==false,dataSource:debug?"test":"local"}));
   }
   catch(err){
     if(err instanceof AiFailure){
       const status=err.code==="not_cached"?404:err.code==="not_configured"?503:err.code==="timeout"?504:502;
-      return json({code:err.code,...(err.code==="not_configured"?{providerCalled:false}:{}),...(body.action==="lookup"?{scores:dashboardMetrics(scored)}:{})},status);
+      return json({code:err.code,...(err.code==="not_configured"?{providerCalled:false}:{})},status);
     }
     return json({code:"generation_failed"},500);
   }

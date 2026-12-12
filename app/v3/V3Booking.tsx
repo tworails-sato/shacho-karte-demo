@@ -1,10 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CalendarDays,Printer } from "lucide-react";
-
-export function V3Print(){
-  return <button className="v3-btn v3-secondary v3-report-print" onClick={()=>window.print()} type="button"><Printer size={16} aria-hidden/>PDFに保存</button>;
-}
+import { CalendarDays } from "lucide-react";
 export function V3Booking({diagnosisId}:{diagnosisId:string}){
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   return <details className="v3-booking">

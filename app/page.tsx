@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 export const dynamic="force-dynamic";
 export function generateMetadata():Metadata{
   if(process.env.V3_ENABLED!=="1")return {};
-  const title="社長カルテ Light V3｜経営の現在地がわかる無料診断";
+  const title="社長カルテ｜経営の現在地がわかる無料診断";
   const description="38〜40問で、7つの経営スタイルと4つの経営力を可視化。経営実学とAIが回答を横断分析します。登録不要。";
   return {title,description,openGraph:{title,description,images:[]},twitter:{title,description,images:[]}};
 }
@@ -427,7 +427,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {v3&&<aside className="sec-in px-5 py-5 text-sm leading-relaxed" aria-label="現在の無料診断について"><strong>現在の無料診断：社長カルテ Light V3（38〜40問・約5〜10分）</strong><br/>上のグラフは旧版の見本です。V3の結果はご回答をもとに分析し、過去受検者との平均比較や順位は表示しません。</aside>}
+      {v3&&<aside className="sec-in px-5 py-5 text-sm leading-relaxed" aria-label="現在の無料診断について"><strong>現在の無料診断：社長カルテ（38〜40問・約5〜10分）</strong><br/>上のグラフは旧版の見本です。現在の診断結果はご回答をもとに分析し、過去受検者との平均比較や順位は表示しません。</aside>}
       <div dangerouslySetInnerHTML={{ __html: v3?knowSectionHtml.replace("を、約800名の成長企業と比べて示します。","を、回答を横断して整理します。"):knowSectionHtml }} />
 
       <section className="sec bg" id="flow">
@@ -617,7 +617,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="foot">© Two rails ／ 社長カルテ Light</footer>
+      <footer className="foot">© Two rails ／ {v3?"社長カルテ":"社長カルテ Light"}</footer>
     </main>
   );
 }

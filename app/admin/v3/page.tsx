@@ -22,7 +22,7 @@ export default function V3Admin(){
     finally{setBusy(false);}
   }
   return <div className="v3-app"><section className="v3-main">
-    <Link className="v3-btn v3-secondary" href="/admin">管理画面に戻る</Link><h1 className="v3-space">社長カルテ V3 面談希望</h1>
+    <Link className="v3-btn v3-secondary" href="/admin">管理画面に戻る</Link><h1 className="v3-space">社長カルテ 面談希望</h1>
     {!leads?<form className="v3-gap" onSubmit={e=>{e.preventDefault();void load(token,0);}}>
       <label>管理用トークン<input type="password" className="v3-field" required value={token} autoComplete="off" onChange={e=>setToken(e.target.value)}/></label>
       <button disabled={busy} className="v3-btn v3-gap">面談希望一覧を表示</button>
