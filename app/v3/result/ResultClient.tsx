@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { RotateCw } from "lucide-react";
+import { ChartNoAxesCombined, RotateCw } from "lucide-react";
 import type { PublicReport } from "@/lib/v3/ai-provider";
-import type { DashboardMetrics } from "@/lib/v3/dashboard";
+import { USAGE_TERMS_VERSION } from "@/lib/v3/answer-data";
 import { useV3Draft } from "../useV3Draft";
 import V3ResultView from "../V3ResultView";
 import V3DashboardView from "../V3DashboardView";
@@ -21,13 +21,13 @@ const errorMessages:Record<string,string>={
   version:"診断のバージョンが変わりました。回答画面をご確認ください。",
   rate_limited:"本日の診断受付上限に達しました。時間をおいてお試しください。",
   previous_failure:"この診断の生成を完了できませんでした。同じ回答での自動再生成は行いません。",
+  terms_required:"診断を生成するには、基本情報画面で利用条件に同意してください。",
   owner_missing:"このブラウザの診断セッションを確認できません。回答画面から進み直してください。"
 };
 export default function V3Result(){
   const {draft,ready}=useV3Draft();
   const [report,setReport]=useState<PublicReport|null>(null);
   const [diagnosisId,setDiagnosisId]=useState<string>();
-  const [scores,setScores]=useState<DashboardMetrics|null>(null);
   const [checked,setChecked]=useState(false);
   const [resuming,setResuming]=useState(false);
   const [lookupAttempt,setLookupAttempt]=useState(0);
@@ -44,7 +44,6 @@ export default function V3Result(){
         const r=await fetch("/api/v3/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"lookup",...draft}),signal:controller.signal});
         const data=await r.json();
         if(controller.signal.aborted)return;
-        if(data.scores)setScores(data.scores);
         if(r.ok){if(data.resultUrl)window.location.replace(data.resultUrl);else setReport(data.report);return;}
         if(data.code==="in_progress"&&Date.now()<deadline){
           setResuming(true);setError("");timer=setTimeout(lookup,4000);return;
@@ -77,18 +76,24 @@ export default function V3Result(){
   }
   if(!ready)return <main className="v3-main"><p role="status">回答を読み込んでいます…</p></main>;
   const waiting=busy||resuming;
-  const controls=<>
-    {error&&<p className="v3-gap v3-warning" role="alert">{errorMessages[error]||errorMessages.generation_failed} 回答はこのブラウザに残っています。</p>}
-    {waiting?<p className="v3-muted v3-small-gap" role="status">あなたの回答と経営実学を照らし合わせ、個別の診断コメントを作成しています。</p>:
-    !checked?<p className="v3-muted" role="status">保存済みの診断を確認しています…</p>:
-    !["incomplete","version","previous_failure","owner_missing"].includes(error)&&<>
-      <p className="v3-muted v3-gap">結果の作成に、診断回答と任意の会社属性をOpenAIへ送信します。氏名や連絡先は送信しません。診断結果と回答は再閲覧・面談対応のために保存します。<Link href="/v3/privacy" className="underline">診断データの取り扱い</Link>を確認のうえ、結果を生成してください。</p>
-      <button className="v3-btn v3-gap" type="button" onClick={generate}>{error?<RotateCw size={16} aria-hidden/>:null}{error?"もう一度試す":"AIで診断結果を生成する"}</button>
-    </>}
-    {!waiting&&<Link className="v3-btn v3-secondary v3-gap" href="/v3/assessment">回答に戻る</Link>}
-  </>;
+  const issue=error||(checked&&draft.termsVersion!==USAGE_TERMS_VERSION?"terms_required":"");
   if(report?.dashboard)return <V3DashboardView report={report.dashboard} diagnosisId={diagnosisId}/>;
   if(report)return <V3ResultView report={report}/>;
-  if(scores)return <V3DashboardView scores={scores} pending={controls}/>;
-  return <main className="v3-main v3-narrow"><p className="v3-eyebrow">社長カルテ Light V3</p><h1>診断結果</h1>{controls}</main>;
+  if(waiting)return <main className="v3-main v3-narrow v3-result-wait">
+    <div className="v3-wait-mark" aria-hidden="true"><ChartNoAxesCombined size={38}/></div>
+    <h1>診断作成中…</h1>
+    <p role="status">ご回答をもとに、個別の診断結果を作成しています。</p>
+    <div className="v3-wait-track" aria-hidden="true"><span/></div>
+  </main>;
+  return <main className="v3-main v3-narrow v3-result-gate"><h1>診断結果</h1>
+    {issue&&<p className="v3-gap v3-warning" role="alert">{errorMessages[issue]||errorMessages.generation_failed} 回答はこのブラウザに残っています。</p>}
+    {!checked?<p className="v3-muted" role="status">保存済みの診断を確認しています…</p>:
+    !["incomplete","version","previous_failure","owner_missing","terms_required"].includes(issue)&&<>
+      <p className="v3-muted v3-gap">結果の作成に、診断への回答および任意の会社属性を送信します。<br/>（氏名・連絡先などの個人情報は送信しません）</p>
+      <p className="v3-muted v3-gap">詳細は<Link href="/v3/privacy" className="underline">診断データの取り扱い</Link>をご確認のうえ、結果を生成してください。</p>
+      <button className="v3-btn v3-gap" type="button" onClick={generate}>{issue?<RotateCw size={16} aria-hidden/>:null}{issue?"もう一度試す":"AIで診断結果を生成する"}</button>
+      <p className="v3-muted v3-small-gap">※結果生成には1分前後かかる場合がございます。</p>
+    </>}
+    <Link className="v3-btn v3-secondary v3-gap" href="/v3/assessment">回答に戻る</Link>
+  </main>;
 }

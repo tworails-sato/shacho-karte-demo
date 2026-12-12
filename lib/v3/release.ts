@@ -53,7 +53,7 @@ export async function linkV3Contact(token:string,id:string,contact:{companyName:
   if(error)throw error;
   return Boolean(data);
 }
-export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,token:string,lookup:boolean,scoringMs=0){
+export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,token:string,lookup:boolean,scoringMs=0,usageTerms?:{version:string;recordedAt:string}){
   const started=performance.now();
   const db=v3Db(), owner=ownerHash(token), fingerprint=answerFingerprint(e), env=environment();
   const state=(status:string,id:string,createdAt?:string)=>status==="complete"?{url:`/v3/result/${id}`}:{
@@ -88,7 +88,7 @@ export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,
     const timing={...processing,scoringMs,knowledgeMs,reservationMs:Math.round(reserved-reservationStarted)};
     const saveStarted=performance.now();
     const saved=await db.from("v3_diagnoses").update({
-      status:"complete",result_json:report,scores_json:{...comparisonRecord(e,metrics,"local",completed,fingerprint),source:env,processing:timing},
+      status:"complete",result_json:report,scores_json:{...comparisonRecord(e,metrics,"local",completed,fingerprint),source:env,processing:timing,...(usageTerms?{usageTerms}:{})},
       completed_at:completed,model
     }).eq("id",id).eq("environment",env).eq("status","generating").select("id").single();
     if(saved.error)throw saved.error;

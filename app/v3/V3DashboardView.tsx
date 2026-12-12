@@ -1,9 +1,8 @@
 import { BookOpen, ChartNoAxesCombined, ChevronDown, Compass, Gem, Handshake, Lightbulb, ListOrdered, Network, Radar, Target, Telescope, TrendingUp, Users, Workflow, Wrench } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { DashboardDisplay, EvidenceDisplay } from "@/lib/v3/dashboard-report";
-import type { DashboardMetrics } from "@/lib/v3/dashboard";
 import InterviewForm from "./InterviewForm";
-import { V3Booking,V3Print } from "./V3Booking";
+import { V3Booking } from "./V3Booking";
 
 const styleIcons={strategy:Compass,sales:Handshake,value:Gem,execution:Wrench,people:Users,numbers:ChartNoAxesCombined,venture:Telescope};
 const powerIcons={business:TrendingUp,market:Target,organization:Network,management:Workflow};
@@ -51,23 +50,17 @@ function DetailedRadar({powers}:{powers:DashboardDisplay["powers"]}){
   </figure>;
 }
 const benefits=[
-  [Radar,"診断結果と16テーマの詳しい読み解き"],
-  [BookOpen,"経営実学や他の経営者の事例に照らした現在地の整理"],
-  [ListOrdered,"自社の経営課題の優先順位"],
-  [Compass,"経営スタイルに合った今後の提言"]
+  [Radar,"診断結果と16テーマの詳しい解説"],
+  [BookOpen,"経営実学から読み解く、自社の優先順位"],
+  [ListOrdered,"回答とスコアに基づく、自社の現在地の解説"],
+  [Compass,"経営スタイルに合った、今後の強化テーマや優先度の提言"]
 ] as const;
-type Props={report:DashboardDisplay;replay?:ReactNode;diagnosisId?:string}|{scores:DashboardMetrics;pending:ReactNode};
-export default function V3DashboardView(props:Props){
-  const complete="report" in props?props:null;
-  const report=complete?.report;
-  const r="scores" in props?props.scores:props.report;
-  const replay=complete?.replay,diagnosisId=complete?.diagnosisId;
+export default function V3DashboardView({report:r,replay,diagnosisId}:{report:DashboardDisplay;replay?:ReactNode;diagnosisId?:string}){
   const main=r.styles.scores.find(s=>s.id===r.styles.main),sub=r.styles.scores.find(s=>s.id===r.styles.sub);
   const StyleIcon=main?styleIcons[main.id]:Compass;
   return <main className="v3-main v3-dashboard">
     {replay&&<aside className="v3-warning">{replay}</aside>}
-    <div className="v3-report-masthead"><span>社長カルテ Light V3</span><strong>{report?"経営診断結果":"採点結果・個別分析は未完了"}</strong>{diagnosisId&&<V3Print/>}</div>
-    {"pending" in props&&<div className="v3-gap v3-no-print">{props.pending}</div>}
+    <div className="v3-report-masthead"><span>社長カルテ</span><strong>経営診断結果</strong></div>
     <section className="v3-dash-section v3-dash-type">
       <Heading n="01">あなたの経営者タイプ</Heading>
       <div className="v3-dash-style">
@@ -78,7 +71,7 @@ export default function V3DashboardView(props:Props){
           {sub&&<p className="v3-dash-sub">サブタイプ <strong>{sub.name}</strong></p>}
           {r.styles.tied.length>1&&<p className="v3-dash-note">同点の傾向：{r.styles.scores.filter(s=>r.styles.tied.includes(s.id)).map(s=>s.name).join("・")}</p>}
           {r.styles.valid===1&&<p className="v3-dash-note">有効回答1問のため参考判定です。</p>}
-          {report&&<p className="v3-dash-persona">{report.profile}</p>}
+          <p className="v3-dash-persona">{r.profile}</p>
         </div>
         <div className="v3-dash-tendencies">
           <h3>経営スタイルの傾向</h3>
@@ -101,7 +94,7 @@ export default function V3DashboardView(props:Props){
           <div className="v3-dash-score">{p.rank?<><strong>{p.rank}</strong><span>{score(p.average!)} <small>/ 4</small></span></>:<span>未評価</span>}</div>
           {p.average!==null&&<Meter label={p.name} value={p.average} max={4}/>}
           {p.coverage<4&&<p className="v3-dash-note">{p.coverage===3?"評価できた3テーマで判定":"判定に必要な3テーマに満たないため未評価"}</p>}
-          {report&&<p>{report.powerComments[p.id]}</p>}
+          <p>{r.powerComments[p.id]}</p>
         </article>;
       })}</div>
       <h3 className="v3-dash-radar-heading">16テーマのレーダーチャート</h3>
@@ -110,30 +103,31 @@ export default function V3DashboardView(props:Props){
         <div>{r.powers.map(p=><div key={p.id} style={accent(p.color)}><strong>{p.name}</strong><dl>
           {p.themes.map(t=><div key={t.id}><dt>{t.name}</dt><dd>{t.score===null?"未評価":`${score(t.score)} / 4`}</dd></div>)}</dl></div>)}</div>
       </details>
-      {report&&<p className="v3-dash-note">16テーマの詳しい読み解きや、今の経営フェーズにおける優先課題は、フィードバック面談で解説します。</p>}
+      <p className="v3-dash-note">16テーマの詳しい読み解きや、今の経営フェーズにおける優先課題は、フィードバック面談で解説します。</p>
     </section>
-    {report&&<><section className="v3-dash-section">
+    <section className="v3-dash-section">
       <Heading n="03">今後の成長に向けて</Heading>
       <div className="v3-dash-growth">{[
-        {name:"さらに伸ばしたい強み",icon:TrendingUp,items:report.strengths},
-        {name:"気をつけたいポイント",icon:Target,items:report.cautions}
+        {name:"さらに伸ばしたい強み",icon:TrendingUp,items:r.strengths},
+        {name:"気をつけたいポイント",icon:Target,items:r.cautions}
       ].map(group=><div key={group.name}><h3 className="v3-dash-group"><group.icon size={19} aria-hidden/>{group.name}</h3>
         {group.items.map((item,i)=><article key={i} className="v3-dash-insight"><Evidence items={item.evidence}/><h4>{item.title}</h4><p>{item.text}</p></article>)}
       </div>)}</div>
     </section>
     <section className="v3-dash-section v3-dash-spot">
       <Heading n="04">経営の盲点</Heading>
-      {report.blindSpot?<><h3 className="v3-dash-group"><Lightbulb size={21} aria-hidden/>{report.blindSpot.title}</h3>
-        <Evidence items={report.blindSpot.evidence}/><p>{report.blindSpot.text}</p></>:<p>ご回答の範囲では、優先して指摘できる盲点は見つかりませんでした。</p>}
+      {r.blindSpot?<><h3 className="v3-dash-group"><Lightbulb size={21} aria-hidden/>{r.blindSpot.title}</h3>
+        <Evidence items={r.blindSpot.evidence}/><p>{r.blindSpot.text}</p></>:<p>ご回答の範囲では、優先して指摘できる盲点は見つかりませんでした。</p>}
     </section>
     <section className="v3-dash-section v3-dash-meeting">
-      <Heading n="05">フィードバック面談で深掘りできること</Heading>
+      <Heading n="05">フィードバック面談について</Heading>
+      <p className="v3-dash-meeting-intro">今回の診断結果の見方や背景を解説し、具体的にどの改善から着手するとよいか、一緒に優先順位を整理します。相談できることと面談で得られることは、以下をご確認ください。</p>
       <div className="v3-dash-meeting-grid">
-        <div><h3>今回の結果から相談できること</h3><ol className="v3-dash-topics">{report.topics.map((topic,i)=><li key={i}><span>{String(i+1).padStart(2,"0")}</span>{topic}</li>)}</ol></div>
-        <div><h3>面談で得られること</h3><ul className="v3-dash-benefits">{benefits.map(([Icon,text])=><li key={text}><Icon size={18} aria-hidden/>{text}</li>)}</ul></div>
+        <div><h3>① 今回の結果から相談できること</h3><ol className="v3-dash-topics">{r.topics.map((topic,i)=><li key={i}><span>{String(i+1).padStart(2,"0")}</span>{topic}</li>)}</ol></div>
+        <div><h3>② フィードバック面談で得られること</h3><ul className="v3-dash-benefits">{benefits.map(([Icon,text])=><li key={text}><Icon size={18} aria-hidden/>{text}</li>)}</ul></div>
       </div>
-      <div className="v3-dash-cta"><p>診断結果をもとに、今後の経営について一緒に考える面談です。無理な営業や契約の勧誘は行いません。</p>
+      <div className="v3-dash-cta"><p><strong>フィードバック面談時に、診断データをお渡しします。</strong><br/>所要時間は30分程度です。無理な営業や契約の勧誘は行いません。</p>
         {!replay&&(diagnosisId?<V3Booking diagnosisId={diagnosisId}/>:<InterviewForm/>)}</div>
-    </section></>}
+    </section>
   </main>;
 }

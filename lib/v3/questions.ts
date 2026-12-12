@@ -40,7 +40,7 @@ export const stateQuestions=revised.slice(19);
 export const commonQuestions = [...contextQuestions, ...typeQuestions, ...behaviorQuestions, ...stateQuestions];
 export const sections = [
   { title: "経営の現在地", questions: contextQuestions }, { title: "成長への向き合い方", questions: typeQuestions },
-  { title: "経営での行動", questions: behaviorQuestions }, { title: "会社の経営状態", questions: stateQuestions }
+  { title: "日々の活動", questions: behaviorQuestions }, { title: "会社の経営状態", questions: stateQuestions }
 ];
 export const themeDefinitions = [
   { id: "profitability", name: "収益性", questions: ["q20", "q21"] },

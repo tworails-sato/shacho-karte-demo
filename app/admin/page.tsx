@@ -938,7 +938,7 @@ export default function AdminPage() {
       <nav className="flex flex-wrap gap-3" aria-label="診断サービス切り替え">
         <Link href="/admin" className="secondary-button" aria-current="page">社長カルテ</Link>
         <Link href="/admin/bucho" className="secondary-button">部長カルテ</Link>
-        <Link href="/admin/v3" className="secondary-button">社長カルテ V3 面談希望</Link>
+        <Link href="/admin/v3" className="secondary-button">社長カルテ 面談希望</Link>
       </nav>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>

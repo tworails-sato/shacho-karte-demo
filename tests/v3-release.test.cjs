@@ -15,6 +15,7 @@ const release=load("lib/v3/release.ts");
 const {evaluate,scoreEvaluation}=load("lib/v3/engine.ts");
 const {dashboardMetrics}=load("lib/v3/dashboard.ts");
 const {dashboardInput,dashboardRequest}=load("lib/v3/dashboard-report.ts");
+const {USAGE_TERMS_VERSION}=load("lib/v3/answer-data.ts");
 const {qaCase}=load("lib/v3/qa-cases.ts");
 const {POST}=load("app/api/v3/evaluate/route.ts");
 const makeRequest=(body,origin="https://preview.example.test",cookie="")=>new NextRequest("https://preview.example.test/api/v3/evaluate",{
@@ -29,13 +30,19 @@ test("release gates, origin checks, owner session and ignored debug are fail-clo
     process.env.V3_ENABLED="1";
     assert.equal((await POST(makeRequest({action:"prepare",version,...scenario},"https://wrong.example.test"))).status,403);
     assert.equal((await POST(makeRequest({action:"debug"}))).status,403);
-    assert.equal((await POST(makeRequest({action:"generate",version,...scenario}))).status,409);
-    const prepared=await POST(makeRequest({action:"prepare",version,...scenario}));
+    for(const action of ["prepare","generate"]){
+      const response=await POST(makeRequest({action,version,...scenario}));
+      assert.equal(response.status,428);
+      assert.deepEqual(await response.json(),{code:"terms_required"});
+    }
+    const termsVersion=USAGE_TERMS_VERSION;
+    assert.equal((await POST(makeRequest({action:"generate",version,termsVersion,...scenario}))).status,409);
+    const prepared=await POST(makeRequest({action:"prepare",version,termsVersion,...scenario}));
     assert.equal(prepared.status,200);
     const cookie=prepared.headers.get("set-cookie");
     assert.match(cookie,/karte_v3_owner=[0-9a-f]{64}/);
     assert.match(cookie,/HttpOnly/i);assert.match(cookie,/Secure/i);assert.match(cookie,/SameSite=lax/i);
-    assert.equal((await POST(makeRequest({action:"prepare",version,...scenario},"https://preview.example.test",cookie.split(";")[0]))).headers.get("set-cookie"),null);
+    assert.equal((await POST(makeRequest({action:"prepare",version,termsVersion,...scenario},"https://preview.example.test",cookie.split(";")[0]))).headers.get("set-cookie"),null);
   }finally{
     if(previous===undefined)delete process.env.V3_ENABLED;else process.env.V3_ENABLED=previous;
   }
@@ -113,17 +120,21 @@ test("persistent flow reserves once, serves the saved result and isolates report
   try{
     const scenario=qaCase("sales"),e=evaluate(scenario.answers,scenario.attributes);
     const request=makeRequest({});
-    const lookupRequest=makeRequest({action:"lookup",version:load("lib/v3/questions.ts").V3_VERSION,...scenario},
+    const ownerRequest=(action,termsVersion)=>makeRequest({action,termsVersion,version:load("lib/v3/questions.ts").V3_VERSION,...scenario},
       "https://preview.example.test",`karte_v3_owner=${token}`);
-    const before=await POST(lookupRequest);
+    const before=await POST(ownerRequest("lookup"));
     assert.equal(before.status,404);
-    assert.deepEqual((await before.json()).scores,dashboardMetrics(e));
+    assert.deepEqual(await before.json(),{code:"not_cached"});
     assert.equal(providerCalls,0);
-    const [first,second]=await Promise.all([release.persistentV3Result(request,e,token,false),release.persistentV3Result(request,e,token,false)]);
-    assert.ok([first,second].some(r=>r.url===`/v3/result/${id}`));
+    const [first,second]=await Promise.all([POST(ownerRequest("generate",USAGE_TERMS_VERSION)).then(r=>r.json()),
+      POST(ownerRequest("generate",USAGE_TERMS_VERSION)).then(r=>r.json())]);
+    assert.ok([first,second].some(r=>r.resultUrl===`/v3/result/${id}`));
     assert.ok([first,second].some(r=>r.code==="in_progress"));
-    assert.equal([first,second].find(r=>r.url).report.dashboard.profile,"人物像");
+    assert.equal([first,second].find(r=>r.resultUrl).report.dashboard.profile,"人物像");
     assert.equal(stored.scores_json.processing.usage.input_tokens,100);
+    assert.equal(stored.scores_json.usageTerms.version,USAGE_TERMS_VERSION);
+    assert.ok(Date.parse(stored.scores_json.usageTerms.recordedAt));
+    assert.deepEqual(await POST(ownerRequest("lookup")).then(r=>r.json()),{resultUrl:`/v3/result/${id}`});
     assert.deepEqual(await release.persistentV3Result(request,e,token,true),{url:`/v3/result/${id}`});
     assert.equal((await release.ownedV3Report(token,id)).dashboard.profile,"人物像");
     assert.equal(await release.ownedV3Report("b".repeat(64),id),null);
