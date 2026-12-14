@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import V3LandingSample from "./V3LandingSample";
-import { Handshake, LayoutDashboard, ListChecks, MessagesSquare } from "lucide-react";
+import { ArrowRight, Cpu, Handshake, LayoutDashboard, ListChecks, MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
 
 export const dynamic="force-dynamic";
@@ -177,6 +177,25 @@ export default function HomePage() {
         .kv-proof-hero-lbl{display:block;font-size:0.875rem;color:var(--ink);font-weight:700;line-height:1.6;}
         .kv-proof-hero-context{display:block;font-size:0.75rem;color:var(--muted);line-height:1.6;}
         .kv-proof-hero-context span{display:block;white-space:nowrap;}
+        .kv-proof-v3 .kv-proof-hero-item{background:linear-gradient(165deg,#fff,#f0f8f6);border-color:#c9e2dd;border-top-color:var(--mint);box-shadow:0 9px 22px #07192540;grid-template-rows:minmax(2.9rem,auto) minmax(2.9rem,auto) minmax(2.2rem,auto);padding:16px 8px;gap:5px}
+        .kv-proof-v3 .kv-proof-hero-num{color:#08776e}
+        .kv-proof-v3 .kv-proof-hero-context span{white-space:normal}
+        .lp-knowledge .sec-desc{margin-bottom:28px}
+        .knowledge-flow{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:center;gap:14px}
+        .knowledge-stage{display:flex;min-width:0;min-height:192px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:16px 12px;text-align:center;border:1px solid #dbe7e7;border-radius:8px;background:white;color:var(--ink)}
+        .knowledge-stage h3{font-weight:700;font-size:.92rem}
+        .knowledge-stage p{font-size:.84rem;color:var(--muted)}
+        .knowledge-count{font-family:'Noto Serif JP',serif;font-size:2.1rem;font-weight:700;color:#08776e;line-height:1.25}
+        .knowledge-layers{display:grid;gap:4px;width:min(100%,165px);padding:0;list-style:none}
+        .knowledge-layers li{padding:3px 10px;border:1px solid #b9d9d2;border-radius:4px;background:#e7f5f0;font-size:.85rem;font-weight:700}
+        .knowledge-layers li:nth-child(2){margin-inline:8px;background:#cdece1}
+        .knowledge-layers li:nth-child(3){margin-inline:16px;background:#aee1d1}
+        .knowledge-engine{background:#12283d;border-color:#264458;color:white}
+        .knowledge-engine p{color:#d2e2e8}
+        .knowledge-engine svg{color:var(--mint)}
+        .knowledge-arrow{color:#08776e;justify-self:center}
+        .knowledge-foot{margin-top:22px;text-align:center;font-weight:700;color:var(--ink)}
+        @media(max-width:680px){.knowledge-flow{grid-template-columns:minmax(0,1fr);gap:7px}.knowledge-stage{min-height:0;padding:12px;gap:5px}.knowledge-arrow{transform:rotate(90deg);height:18px}.knowledge-foot{margin-top:16px}}
         .kv-cta:hover{background:var(--mint-deep);transform:translateY(-2px);}
         .kv-cta::after{content:"→";}
         .kv-note{margin-top:12px;font-size:0.78rem;color:var(--muted-light);}
@@ -404,8 +423,13 @@ export default function HomePage() {
         <div className="kv-in">
           {v3?<><div className="kv-text">
             <span className="kv-eyebrow">売り上げを上げたい社長へ</span>
-            <h1 className="kv-title">今の経営に、<br/>何が足りないかがわかる。</h1>
-            <h2 className="kv-lead"><span className="kv-lead-emphasis"><strong>約800名の経営者</strong>との接点から学んだ「成長の壁」。</span><br/>経営実学と日々の判断を照らし合わせ、次の成長に向けた備えを確かめる無料診断です。</h2>
+            <h1 className="kv-title">今の経営に、<br/><span className="u">何が足りないかがわかる。</span></h1>
+            <h2 className="kv-lead"><span className="kv-lead-emphasis"><strong>約800名の経営者</strong>との接点から学んだ<strong className="kv-lead-key">「成長の壁」</strong></span>。その知見と日々の判断を照らし合わせ、次の成長に向けた備えを確かめる無料診断です。</h2>
+            <div className="kv-proof-hero kv-proof-v3">
+              <div className="kv-proof-hero-item"><span className="kv-proof-hero-num">9<small>割</small></span><span className="kv-proof-hero-lbl">「課題が整理できた」と回答</span><span className="kv-proof-hero-context">※旧版の受検者アンケート<span>（有効回答数 約50名）</span></span></div>
+              <div className="kv-proof-hero-item"><span className="kv-proof-hero-num"><small>約</small>800<small>名</small></span><span className="kv-proof-hero-lbl">の経営者から得た知見を体系化</span></div>
+              <div className="kv-proof-hero-item"><span className="kv-proof-hero-num"><small>約</small>5<small>分</small></span><span className="kv-proof-hero-lbl">で診断完了</span></div>
+            </div>
             <PrimaryCta href={start}/><p className="kv-note">38〜40問 ／ 約5〜10分 ／ 登録不要</p>
           </div><V3LandingSample/></>:<><div className="kv-text">
             <span className="kv-eyebrow">売上を伸ばしたい社長へ</span>
@@ -440,9 +464,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {v3&&<section className="sec bg"><div className="sec-in"><div className="eyebrow">経営実学</div><h2 className="sec-ttl">約800名の経営者から学んだ、会社を成長させるための知恵。</h2>
-        <p className="sec-desc">成功した打ち手だけでなく、うまくいかなかった判断や、その後の試行錯誤から得た知見を体系化しました。社長カルテでは、これらの知見を「経営実学」と呼んでいます。</p>
-        <div className="feat">{[["営業責任者を選ぶなら","本人の売上だけでなく、その人の助言で周りの社員の商談が進んだかを確かめます。"],["投資を決めるなら","売上計画のうち、契約済みの金額と先方の返事を待っている金額を分け、後者が遅れても支払えるかを確かめます。"]].map(([h,p])=><article className="feat-card" key={h}><div><h3 className="feat-h">{h}</h3><p className="feat-p">{p}</p></div></article>)}</div></div></section>}
+      {v3&&<section className="sec bg lp-knowledge"><div className="sec-in">
+        <div className="eyebrow">経営実学</div>
+        <h2 className="sec-ttl">約800名の経営者から得た知見を、独自の診断エンジンに。</h2>
+        <p className="sec-desc">企業を成長させてきた経営者たちは、どのような壁にぶつかり、何を考え、どう乗り越えてきたのか。<br/>その経験から得た経営哲学・経営原則・経営実学を体系化し、独自の診断エンジンに組み込んでいます。</p>
+        <figure>
+          <div className="knowledge-flow">
+            <div className="knowledge-stage"><h3>知見の蓄積</h3><strong className="knowledge-count">約800名</strong><p>の経営者との接点<br/>成功・失敗・試行錯誤の蓄積</p></div>
+            <ArrowRight className="knowledge-arrow" size={24} aria-hidden="true"/>
+            <div className="knowledge-stage"><h3>経営知見の体系化</h3><ul className="knowledge-layers"><li>経営哲学</li><li>経営原則</li><li>経営実学</li></ul></div>
+            <ArrowRight className="knowledge-arrow" size={24} aria-hidden="true"/>
+            <div className="knowledge-stage knowledge-engine"><h3>独自の診断エンジン</h3><Cpu size={38} strokeWidth={1.5} aria-hidden="true"/><strong>経営知見 × AI</strong><p>回答に基づく経営分析</p></div>
+          </div>
+          <figcaption className="knowledge-foot">先人の経営者の知恵をもとに、次の成長に向けて自社に必要なことを読み解きます。</figcaption>
+        </figure>
+      </div></section>}
       <div dangerouslySetInnerHTML={{ __html: v3?knowSectionHtml.replace("を、約800名の成長企業と比べて示します。","を、回答を横断して整理します。"):knowSectionHtml }} />
 
 
