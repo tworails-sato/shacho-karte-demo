@@ -96,10 +96,11 @@ export function assertV3GenerationConfigured(){
   if(!knowledgeStatus.ready)throw new AiFailure("not_configured");
   return config;
 }
-export async function generateV3Persistent(e:Evaluation,metrics:DashboardMetrics,transport:typeof fetch=fetch){
+export async function generateV3Persistent(e:Evaluation,metrics:DashboardMetrics,transport:typeof fetch=fetch,library?:import("./library-fields").Entry[]){
   const config=assertV3GenerationConfigured();
   const started=performance.now();
-  const input=dashboardInput(e,true,metrics),request=dashboardRequest(input,true);
+  const base=dashboardInput(e,true,metrics);
+  const input=library?(await import("./library")).applyLibrary(base,library):base,request=dashboardRequest(input,true);
   const promptMs=Math.round(performance.now()-started), calls:Call[]=[];
   const budget={ceiling:0.50,used:0};
   const generated=await call(config,"generate",request.instructions,request.input,dashboardSchema,calls,transport,undefined,budget);
@@ -107,7 +108,7 @@ export async function generateV3Persistent(e:Evaluation,metrics:DashboardMetrics
   const dashboard=buildDashboard(generated,input,metrics);
   if(!dashboard)throw new AiFailure("invalid_output");
   const [measured]=calls;
-  return {report:{dashboard},model:config.model,processing:{promptMs,apiMs:measured.elapsedMs,reasoningEffort:"medium" as const,
+  return {report:{dashboard},model:config.model,processing:{knowledgeVersions:"libraryVersions" in input?input.libraryVersions:knowledgeStatus.sourceHash,promptMs,apiMs:measured.elapsedMs,reasoningEffort:"medium" as const,
     validationMs:Math.round(performance.now()-validationStarted),usage:measured.usage,inputBytes:measured.inputBytes,
     conservativeUsd:budget.used,maximumUsd:measured.maximumUsd}};
 }

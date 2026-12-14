@@ -91,8 +91,8 @@ export default function V3Result(){
     !["incomplete","version","previous_failure","owner_missing","terms_required"].includes(issue)&&<>
       <p className="v3-muted v3-gap">結果の作成に、診断への回答および任意の会社属性を送信します。<br/>（氏名・連絡先などの個人情報は送信しません）</p>
       <p className="v3-muted v3-gap">詳細は<Link href="/v3/privacy" className="underline">診断データの取り扱い</Link>をご確認のうえ、結果を生成してください。</p>
-      <button className="v3-btn v3-gap" type="button" onClick={generate}>{issue?<RotateCw size={16} aria-hidden/>:null}{issue?"もう一度試す":"AIで診断結果を生成する"}</button>
-      <p className="v3-muted v3-small-gap">※結果生成には1分前後かかる場合がございます。</p>
+      <button className="v3-btn v3-gap" type="button" onClick={generate}>{issue?<RotateCw size={16} aria-hidden/>:null}{issue?"もう一度試す":"診断結果を確認する"}</button>
+      <p className="v3-muted v3-small-gap">※結果の表示には1分前後かかる場合がございます。</p>
     </>}
     <Link className="v3-btn v3-secondary v3-gap" href="/v3/assessment">回答に戻る</Link>
   </main>;

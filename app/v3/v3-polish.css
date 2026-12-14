@@ -206,3 +206,6 @@
   .v3-dash-cta .v3-btn,.v3-dash-cta .v3-dialog,.v3-report-print,.v3-booking {display:none!important}
   .v3-dash-cta p {font-size:10px}
 }
+.v3-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin:1.5rem 0}
+.v3-summary-grid>div{background:#f3f8f7;border-top:3px solid #16786d;padding:1rem;break-inside:avoid}
+.v3-summary-grid dt,.v3-summary-grid h3{color:#12675e;font-weight:700}.v3-summary-grid dd{margin:.6rem 0 0}

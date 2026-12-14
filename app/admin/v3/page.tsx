@@ -2,11 +2,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { PublicReport } from "@/lib/v3/ai-provider";
-import V3ResultView from "../../v3/V3ResultView";
+import type { Attributes } from "@/lib/v3/questions";
+import FeedbackReport from "./FeedbackReport";
+import KnowledgeLibrary from "./KnowledgeLibrary";
 import "../../v3/v3.css";
 import "../../v3/v3-polish.css";
+import "./feedback-report.css";
 
-type Lead={id:string;contact_at:string;contact_json:{companyName:string;name:string;email:string};result_json?:PublicReport};
+type Lead={id:string;contact_at:string;contact_json:{companyName:string;name:string;email:string};result_json?:PublicReport;attributes_json?:Partial<Attributes>};
 export default function V3Admin(){
   const [token,setToken]=useState(""),[leads,setLeads]=useState<Lead[]|null>(null),[current,setCurrent]=useState<Lead|null>(null);
   const [error,setError]=useState(""),[busy,setBusy]=useState(false),[page,setPage]=useState(0);
@@ -21,12 +24,13 @@ export default function V3Admin(){
     }catch{setError("診断データを取得できませんでした。");}
     finally{setBusy(false);}
   }
-  return <div className="v3-app"><section className="v3-main">
+  return <div className="v3-app v3-admin"><section className="v3-main v3-admin-controls">
     <Link className="v3-btn v3-secondary" href="/admin">管理画面に戻る</Link><h1 className="v3-space">社長カルテ 面談希望</h1>
     {!leads?<form className="v3-gap" onSubmit={e=>{e.preventDefault();void load(token,0);}}>
       <label>管理用トークン<input type="password" className="v3-field" required value={token} autoComplete="off" onChange={e=>setToken(e.target.value)}/></label>
-      <button disabled={busy} className="v3-btn v3-gap">面談希望一覧を表示</button>
+      <button disabled={busy} className="v3-btn v3-gap">面談希望・経営実学を開く</button>
     </form>:<>
+      <KnowledgeLibrary token={token}/>
       <div className="v3-row v3-gap">
         <button className="v3-btn v3-secondary" disabled={busy||page===0} onClick={()=>void load(token,page-1)}>前の50件</button>
         <button className="v3-btn v3-secondary" disabled={busy||leads.length<50} onClick={()=>void load(token,page+1)}>次の50件</button>
@@ -39,5 +43,6 @@ export default function V3Admin(){
       </tbody></table></div>}
     </>}
     {error&&<p role="alert" className="v3-error v3-gap">{error}</p>}
-  </section>{current?.result_json&&<V3ResultView report={current.result_json} replay={<span>{current.contact_json.companyName} ／ {current.contact_json.name}</span>}/>}</div>;
+  </section>{current?.result_json&&<FeedbackReport report={current.result_json} companyName={current.contact_json.companyName}
+    name={current.contact_json.name} attributes={current.attributes_json}/>}</div>;
 }

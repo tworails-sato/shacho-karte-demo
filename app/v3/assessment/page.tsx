@@ -55,6 +55,7 @@ export default function V3Assessment(){
     <h1 ref={heading} tabIndex={-1}>{step===0?"基本情報":step===5?"もう少し確認させてください":sections[step-1].title}</h1>
     {step===0?<><p className="v3-gap">※以下をご選択いただくと、より精度の高い診断が可能です（任意）</p><div className="v3-attributes">{Object.entries(attributeOptions).map(([key,options])=><label key={key}>{({employees:"社員数",revenue:"年商",years:"創業年数"} as Record<string,string>)[key]}<select className="v3-field" value={draft.attributes[key as keyof Attributes]} onChange={e=>update({...draft,attributes:{...draft.attributes,[key]:e.target.value}})}><option value="">回答しない</option>{options.map(o=><option key={o}>{o}</option>)}</select></label>)}</div>
       <section className="v3-terms" aria-labelledby="v3-terms-title">
+        <p>会社名・氏名・メールアドレスを入力せずに診断できます。任意の会社属性は、社員数・年商・創業年数の範囲から選択します。</p>
         <h2 id="v3-terms-title">利用条件</h2>
         <p>本アセスメントは、ご本人による診断・体験を目的としたものです。</p>
         <p>当社の許諾なく、第三者への配布、営業活動等での利用、設問・診断結果・画面構成の転載、複製、改変、類似サービスへの転用を行うことはできません。</p>

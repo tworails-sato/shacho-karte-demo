@@ -77,7 +77,7 @@ export function checkClaims(claims:Claim[],input:Pick<Input,"observations"|"know
     const trs=c.knowledgeIds.filter(id=>id.startsWith("TR-"));
     if(c.knowledgeIds.some(id=>!input.knowledge?.some(k=>k.id===id))||
        (c.kind==="A"&&c.knowledgeIds.length)||
-       (c.kind==="C"&&input.knowledge&&(!c.knowledgeIds.length||c.knowledgeIds.some(id=>!/^P[1-5]$/.test(id))))||
+       (c.kind==="C"&&input.knowledge&&(input.knowledge.some(k=>/^P[1-5]$/.test(k.id))&&!c.knowledgeIds.length||c.knowledgeIds.some(id=>!/^P[1-5]$/.test(id))))||
        (c.kind==="B"&&(!trs.length||trs.some(id=>!input.eligible?.some(k=>k.id===id&&k.required.every(([qid])=>evidence.has(qid)))))))return false;
   }
   return true;
