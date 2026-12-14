@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import V3LandingSample from "./V3LandingSample";
-import { Handshake, LayoutDashboard, MessagesSquare } from "lucide-react";
+import { Handshake, LayoutDashboard, ListChecks, MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
 
 export const dynamic="force-dynamic";
@@ -541,36 +541,23 @@ export default function HomePage() {
 
       <section className="sec bg">
         <div className="sec-in">
-          <div className="after-card follow-up-card mx-auto max-w-[860px]">
+          <div>
             <div className="eyebrow">FOLLOW-UP</div>
-            <h2 className="sec-ttl">フォローアップの内容</h2>
-            <div className="mt-8 divide-y divide-[var(--line)]">
-              <div className="flex items-start gap-4 py-5">
-                <MessagesSquare aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
-                <div className="min-w-0">
-                  <h3 className="after-h">毎月1回の面談</h3>
-                  <p className="after-p">管理ではなく、ご自身で決めたことを振り返る内省の時間です</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 py-5">
-                <LayoutDashboard aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
-                <div className="min-w-0">
-                  <h3 className="after-h">進捗ダッシュボード</h3>
-                  <p className="after-p">決めたことと期日を、社長が自分で見て使える形でご用意します</p>
-                  <a className="service-link mt-3 inline-block text-sm" href="/dashboard-sample.html" target="_blank" rel="noopener">画面の見本を見る ↗</a>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 py-5">
-                <Handshake aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
-                <div className="min-w-0">
-                  <h3 className="after-h">必要なときは、おつなぎも</h3>
-                  <p className="after-p">力になれる方をご紹介することもあります</p>
-                </div>
-              </div>
+            <h2 className="sec-ttl">決めた施策を、次の一歩につなげる</h2>
+            <p className="sec-desc">診断・面談のあとも継続して相談したい方には、課題や体制に合わせて個別にご案内します。</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {([
+                [ListChecks,"重要な経営課題を後回しにしない","急ぎの仕事に追われる前に、今月取り組む課題と優先順位を整理します。"],
+                [LayoutDashboard,"決めた施策の進捗を確かめる","何を・いつまでに進めると決めたかを振り返り、止まっている理由を確認します。"],
+                [MessagesSquare,"経営判断の壁打ちができる","迷っている選択肢を並べ、何を確かめれば判断できるかを一緒に整理します。"],
+                [Handshake,"必要に応じて外部の専門家と連携","社内だけでは解きにくい課題には、適した専門家との連携をご相談いただけます。"],
+              ] as const).map(([Icon,title,body])=><article className="after-card" key={title}><Icon size={24} aria-hidden="true" className="mb-3 text-[var(--mint-deep)]"/><h3 className="after-h">{title}</h3><p className="after-p">{body}</p></article>)}
             </div>
-            <div className="mt-8 border-t border-[var(--line)] pt-8 text-center">
-              <p className="after-p">重要な課題を後回しにしないために、進捗の確認や経営判断の壁打ち、外部専門家との連携について、ご希望に応じて個別にご相談いただけます。</p>
-            </div>
+            <figure className="mx-auto mt-8 max-w-[860px]">
+              <figcaption className="mb-3 text-sm">進捗を振り返る画面のイメージ（架空の例）</figcaption>
+              <iframe className="block h-[360px] w-full rounded-lg border border-[var(--line)] bg-white sm:h-[460px]" src="/dashboard-sample.html" title="進捗ダッシュボードの見本" loading="lazy" sandbox=""/>
+              <a className="service-link mt-3 inline-block text-sm" href="/dashboard-sample.html" target="_blank" rel="noopener">画面の見本を別タブで見る ↗</a>
+            </figure>
             <div className="mt-8 text-center">
               <PrimaryCta href={start}>まず無料診断を受ける</PrimaryCta>
               <p className="mt-4 text-sm">
