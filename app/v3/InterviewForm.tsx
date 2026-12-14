@@ -4,7 +4,7 @@ import { X, CheckCircle } from "lucide-react";
 export default function InterviewForm(){
   const [open,setOpen]=useState(false);const [done,setDone]=useState(false);const close=useRef<HTMLButtonElement>(null);const trigger=useRef<HTMLButtonElement>(null);
   useEffect(()=>{if(!open)return;const before=document.body.style.overflow;document.body.style.overflow="hidden";close.current?.focus();return()=>{document.body.style.overflow=before;trigger.current?.focus();};},[open]);
-  return <><button className="v3-btn v3-gap" ref={trigger} onClick={()=>{setOpen(true);setDone(false);}}>無料フィードバック面談を申し込む</button>
+  return <><button className="v3-btn v3-gap" ref={trigger} onClick={()=>{setOpen(true);setDone(false);}}>無料で個別フィードバックを受ける</button>
   {open&&<div className="v3-dialog" onClick={e=>{if(e.target===e.currentTarget)setOpen(false);}} onKeyDown={e=>{
     if(e.key==="Escape")setOpen(false);
     if(e.key==="Tab"){const nodes=e.currentTarget.querySelectorAll<HTMLElement>('button,input,textarea');const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}

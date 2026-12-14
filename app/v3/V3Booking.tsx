@@ -4,7 +4,7 @@ import { CalendarDays } from "lucide-react";
 export function V3Booking({diagnosisId}:{diagnosisId:string}){
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   return <details className="v3-booking">
-    <summary className="v3-btn"><CalendarDays size={18} aria-hidden/>無料フィードバック面談を申し込む</summary>
+    <summary className="v3-btn"><CalendarDays size={18} aria-hidden/>無料で個別フィードバックを受ける</summary>
     <form className="v3-gap" onSubmit={async event=>{
       event.preventDefault();
       if(busy)return;

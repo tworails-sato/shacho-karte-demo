@@ -9,7 +9,7 @@ export async function GET(request:NextRequest){
   const page=Number(request.nextUrl.searchParams.get("page")??"0");
   if((id&&!isV3Id(id))||!Number.isSafeInteger(page)||page<0||page>1000)return json({error:"入力値を確認してください。"},400);
   try{
-    const query=v3Db().from("v3_diagnoses").select(id?"id,contact_json,contact_at,completed_at,result_json":"id,contact_json,contact_at,completed_at")
+    const query=v3Db().from("v3_diagnoses").select(id?"id,contact_json,contact_at,completed_at,attributes_json,result_json":"id,contact_json,contact_at,completed_at")
       .eq("environment",v3Environment()).eq("status","complete").not("contact_at","is",null);
     const {data,error}=id?await query.eq("id",id).maybeSingle():await query.order("contact_at",{ascending:false}).range(page*50,page*50+49);
     if(error)throw error;

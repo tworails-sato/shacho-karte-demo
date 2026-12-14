@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Handshake, LayoutDashboard, MessagesSquare } from "lucide-react";
+import V3LandingSample from "./V3LandingSample";
+import { Handshake, LayoutDashboard, ListChecks, MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
 
 export const dynamic="force-dynamic";
@@ -16,7 +17,6 @@ const v3Features=[
   {number:"03",title:"経営実学とAIの横断分析",body:"目標、経営行動、会社の状態を照らし、強み・注意点・盲点を根拠とともに整理します。"},
   {number:"04",title:"無料フィードバック面談",body:"診断結果をもとに、今の経営課題と優先順位を一緒に整理します。"}
 ];
-const samplePowers=[["ビジネスモデル力","C","2.75"],["市場開発力","B","3.00"],["組織構築力","C","2.50"],["経営推進力","B","3.25"]];
 
 const knowSectionHtml = "<section class=\"know\" id=\"know\">\n  <div class=\"know-in\">\n    <div class=\"eyebrow\">WHAT YOU GET</div>\n    <h2 class=\"sec-ttl\">社長カルテで、わかること</h2>\n    <p class=\"sec-lead\">経営者が向き合う「カネ・モノ・ヒト」。そのどこに、いま優先して手を打つべきかを整理します。</p>\n\n    <div class=\"kmh\">\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">カネ</span>\n          <span>\n            <span class=\"kmh-en\">SALES</span>\n            <span class=\"kmh-theme\">売上の伸ばし方</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">目指す売上に対して、<br>いま一番効くのはどれか。</div>\n          <div class=\"kmh-state\">打ち手は見えている。でも、目標の規模感で考えると優先順位が変わる。</div>\n          <div class=\"kmh-desc\">課題を新しく見つけるのではなく、<b>すでに見えている課題の順番</b>を、約800名の成長企業と比べて示します。</div>\n        </div>\n      </div>\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">モノ</span>\n          <span>\n            <span class=\"kmh-en\">BUSINESS</span>\n            <span class=\"kmh-theme\">事業の広げ方</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">次のステージに行くために、<br>何を仕込むか。</div>\n          <div class=\"kmh-state\">広げたい方向は見えている。そこに向けて、今どの順番で仕込むかを整理する。</div>\n          <div class=\"kmh-desc\">拡大の前提が整っているか。<b>どこから着手すれば無理なく広げられるか</b>を、マイルストーンとして整理します。</div>\n        </div>\n      </div>\n\n      <div class=\"kmh-card\">\n        <div class=\"kmh-top\">\n          <span class=\"kmh-mark\">ヒト</span>\n          <span>\n            <span class=\"kmh-en\">ORGANIZATION</span>\n            <span class=\"kmh-theme\">組織と採用</span>\n          </span>\n        </div>\n        <div class=\"kmh-body\">\n          <div class=\"kmh-q\">3年後の組織を、<br>今の体制でつくれるか。</div>\n          <div class=\"kmh-state\">目指す規模に必要な組織像と、今とのギャップを整理する。</div>\n          <div class=\"kmh-desc\">現場との認識のズレは、どこで生まれているか。<b>採用が機能しない要素</b>も含めて可視化します。</div>\n        </div>\n      </div>\n\n    </div>\n\n    <div class=\"know-foot\">\n      課題が見えていない社長は、ほとんどいません。必要なのは、目指す姿から逆算して<br>\n      <b>「今やるべきこと」</b>の優先順位を決めることです。\n    </div>\n\n  </div>\n</section>";
 
@@ -186,6 +186,14 @@ export default function HomePage() {
         .kv-card-tag{font-size:0.66rem;color:var(--muted);background:var(--bg);padding:3px 9px;border-radius:5px;white-space:nowrap;}
         .kv-card-sub{font-size:0.7rem;color:var(--muted);margin-bottom:14px;}
         .radar-svg{width:100%;height:auto;display:block;}
+        .lp-sample{color:var(--ink);max-width:820px;width:100%;margin:auto}
+        .lp-sample svg{width:100%;height:auto;display:block;font-size:11px}
+        .lp-sample h3,.lp-sample h4{font-weight:700;margin:1.25rem 0 .5rem}
+        .lp-sample h3{font-size:1.35rem}.lp-sample p{color:var(--muted)}
+        .lp-style-sample{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem}
+        .lp-style-sample>div{padding:.4rem;border-bottom:1px solid var(--line)}
+        .lp-sample .v3-dash-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem 1rem;font-size:.8rem}
+        .lp-sample .v3-dash-legend i{display:inline-block;width:.6rem;height:.6rem;background:var(--dash-accent);margin-right:.3rem}
         .kv-legend{display:flex;gap:14px;margin-top:14px;justify-content:center;font-size:0.68rem;color:var(--muted);flex-wrap:wrap;}
         .kv-legend span{display:flex;align-items:center;gap:5px;}
         .kv-legend i{width:14px;height:3px;border-radius:2px;display:inline-block;}
@@ -373,7 +381,7 @@ export default function HomePage() {
         <div className="hd-in">
           <Link className="hd-logo" href="/" aria-label="社長カルテ トップへ">
             <Image className="hd-logo-img" src="/images/shacho-karte-logo.png" alt="社長カルテ" width={810} height={451} priority />
-            <span className="hd-logo-txt">社長カルテ Light</span>
+            <span className="hd-logo-txt">{v3?"社長カルテ":"社長カルテ Light"}</span>
           </Link>
           <nav className="hd-nav" aria-label="グローバルメニュー">
             <a href="#flow">アセスメントの流れ</a>
@@ -394,7 +402,12 @@ export default function HomePage() {
 
       <section className="kv">
         <div className="kv-in">
-          <div className="kv-text">
+          {v3?<><div className="kv-text">
+            <span className="kv-eyebrow">売り上げを上げたい社長へ</span>
+            <h1 className="kv-title">今の経営に、<br/>何が足りないかがわかる。</h1>
+            <h2 className="kv-lead"><span className="kv-lead-emphasis"><strong>約800名の経営者</strong>との接点から学んだ「成長の壁」。</span><br/>経営実学と日々の判断を照らし合わせ、次の成長に向けた備えを確かめる無料診断です。</h2>
+            <PrimaryCta href={start}/><p className="kv-note">38〜40問 ／ 約5〜10分 ／ 登録不要</p>
+          </div><V3LandingSample/></>:<><div className="kv-text">
             <span className="kv-eyebrow">売上を伸ばしたい社長へ</span>
             <h1 className="kv-title">
               <span className="kv-title-line">社長ひとりで伸ばす経営から、</span>
@@ -423,31 +436,16 @@ export default function HomePage() {
               <span><i style={{ background: "#3ecf9e" }} />社長のスコア</span>
               <span><i style={{ background: "#f0a63e" }} />受検者平均</span>
             </div>
-          </div>
+          </div></>}
         </div>
       </section>
 
-      {v3&&<aside className="sec-in px-5 py-5 text-sm leading-relaxed" aria-label="現在の無料診断について"><strong>現在の無料診断：社長カルテ（38〜40問・約5〜10分）</strong><br/>上のグラフは旧版の見本です。現在の診断結果はご回答をもとに分析し、過去受検者との平均比較や順位は表示しません。</aside>}
+      {v3&&<section className="sec bg"><div className="sec-in"><div className="eyebrow">経営実学</div><h2 className="sec-ttl">約800名の経営者から学んだ、会社を成長させるための知恵。</h2>
+        <p className="sec-desc">成功した打ち手だけでなく、うまくいかなかった判断や、その後の試行錯誤から得た知見を体系化しました。社長カルテでは、これらの知見を「経営実学」と呼んでいます。</p>
+        <div className="feat">{[["営業責任者を選ぶなら","本人の売上だけでなく、その人の助言で周りの社員の商談が進んだかを確かめます。"],["投資を決めるなら","売上計画のうち、契約済みの金額と先方の返事を待っている金額を分け、後者が遅れても支払えるかを確かめます。"]].map(([h,p])=><article className="feat-card" key={h}><div><h3 className="feat-h">{h}</h3><p className="feat-p">{p}</p></div></article>)}</div></div></section>}
       <div dangerouslySetInnerHTML={{ __html: v3?knowSectionHtml.replace("を、約800名の成長企業と比べて示します。","を、回答を横断して整理します。"):knowSectionHtml }} />
 
-      <section className="sec bg" id="flow">
-        <div className="sec-in">
-          <div className="eyebrow">FLOW</div>
-          <h2 className="sec-ttl">アセスメントの流れ</h2>
-          <p className="sec-desc">スマートフォンからでも、経営の現在地を短時間で整理できます。</p>
-          <div className="flow">
-            <div className="flow-step"><div className="flow-num">STEP 01</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></div><div className="flow-h">{v3?"会社情報を入力（任意）":"基本情報を入力"}</div></div>
-            <div className="flow-step"><div className="flow-num">STEP 02</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="m9 14 2 2 4-4" /></svg></div><div className="flow-h">{v3?"設問38〜40問に回答":"設問48問に回答"}</div></div>
-            <div className="flow-step"><div className="flow-num">STEP 03</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><rect x="7" y="12" width="3" height="5" /><rect x="12" y="8" width="3" height="9" /><rect x="17" y="5" width="3" height="12" /></svg></div><div className="flow-h">結果画面で強み・課題を確認</div></div>
-            <div className="flow-step">
-              <div className="flow-num">STEP 04</div>
-              <div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" /><path d="M8 9h8" /><path d="M8 13h5" /></svg></div>
-              <div className="flow-h">{v3?"結果から無料フィードバック面談を申し込む":"個別解説（30分・無料）を申し込む"}</div>
-              {!v3&&<a className="service-link mt-3 inline-block text-sm" href="https://www.t-rails.com/contact?type=karte" target="_blank" rel="noopener">申し込みはこちら</a>}
-            </div>
-          </div>
-        </div>
-      </section>
+
 
       <section className="sec" id="feature">
         <div className="sec-in">
@@ -473,11 +471,7 @@ export default function HomePage() {
           <div className="eyebrow">RESULT SAMPLE</div>
           <h2 className="sec-ttl">結果は、次の意思決定のための資料になる</h2>
           <p className="sec-desc">レーダーチャートとスコア表で、強み・差分・優先度を一画面で確認できます。</p>
-          {v3?<div className="result-full">
-            <div className="result-full-head"><div><span className="result-full-tag">架空の結果サンプル</span><span className="result-full-ttl">価値創造タイプ</span></div></div>
-            <div className="result-full-body"><dl className="result-scores">{samplePowers.map(([name,rank,score])=><div className="score-row" key={name}><dt>{name}</dt><dd>{rank}　{score} / 4</dd></div>)}</dl></div>
-            <p className="result-full-note">7タイプの傾向、4つの経営力と16テーマ、強み・注意点・経営の盲点を表示します。受検者平均との比較ではありません。</p>
-          </div>:<div className="result-full">
+          {v3?<V3LandingSample full/>:<div className="result-full">
             <div className="result-full-head">
               <div><span className="result-full-tag">結果サンプル</span><span className="result-full-ttl">16テーマ アセスメント結果</span></div>
               <div className="result-full-score">総合スコア <b>107</b><span>/ 192</span></div>
@@ -499,6 +493,26 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="sec bg" id="flow">
+        <div className="sec-in">
+          <div className="eyebrow">FLOW</div>
+          <h2 className="sec-ttl">アセスメントの流れ</h2>
+          <p className="sec-desc">スマートフォンからでも、経営の現在地を短時間で整理できます。</p>
+          <div className="flow">
+            <div className="flow-step"><div className="flow-num">STEP 01</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></div><div className="flow-h">{v3?"会社情報を入力（任意）":"基本情報を入力"}</div></div>
+            <div className="flow-step"><div className="flow-num">STEP 02</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="m9 14 2 2 4-4" /></svg></div><div className="flow-h">{v3?"設問38〜40問に回答":"設問48問に回答"}</div></div>
+            <div className="flow-step"><div className="flow-num">STEP 03</div><div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><rect x="7" y="12" width="3" height="5" /><rect x="12" y="8" width="3" height="9" /><rect x="17" y="5" width="3" height="12" /></svg></div><div className="flow-h">結果画面で強み・課題を確認</div></div>
+            <div className="flow-step">
+              <div className="flow-num">STEP 04</div>
+              <div className="flow-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2bb488" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" /><path d="M8 9h8" /><path d="M8 13h5" /></svg></div>
+              <div className="flow-h">{v3?"結果から無料フィードバック面談を申し込む":"個別解説（30分・無料）を申し込む"}</div>
+              {!v3&&<a className="service-link mt-3 inline-block text-sm" href="https://www.t-rails.com/contact?type=karte" target="_blank" rel="noopener">申し込みはこちら</a>}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {v3&&<section className="sec" id="feedback"><div className="sec-in"><div className="eyebrow">FEEDBACK</div><h2 className="sec-ttl">この結果を、次の判断につなげる。</h2><p className="sec-desc">社長カルテの開発者が直接、結果の読みどころと自社で先に確かめたいことを一緒に整理します。無料・約30分。ご希望の方は診断結果からお申し込みください。</p></div></section>}
       <section className="sec bg" id="after-follow">
         <div className="sec-in">
           <div className="eyebrow">AFTER FOLLOW</div>
@@ -527,40 +541,23 @@ export default function HomePage() {
 
       <section className="sec bg">
         <div className="sec-in">
-          <div className="after-card follow-up-card mx-auto max-w-[860px]">
+          <div>
             <div className="eyebrow">FOLLOW-UP</div>
-            <h2 className="sec-ttl">フォローアップの内容</h2>
-            <div className="mt-8 divide-y divide-[var(--line)]">
-              <div className="flex items-start gap-4 py-5">
-                <MessagesSquare aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
-                <div className="min-w-0">
-                  <h3 className="after-h">毎月1回の面談</h3>
-                  <p className="after-p">管理ではなく、ご自身で決めたことを振り返る内省の時間です</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 py-5">
-                <LayoutDashboard aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
-                <div className="min-w-0">
-                  <h3 className="after-h">進捗ダッシュボード</h3>
-                  <p className="after-p">決めたことと期日を、社長が自分で見て使える形でご用意します</p>
-                  <a className="service-link mt-3 inline-block text-sm" href="/dashboard-sample.html" target="_blank" rel="noopener">画面の見本を見る ↗</a>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 py-5">
-                <Handshake aria-hidden="true" className="mt-1 h-6 w-6 shrink-0 text-[var(--mint-deep)]" />
-                <div className="min-w-0">
-                  <h3 className="after-h">必要なときは、おつなぎも</h3>
-                  <p className="after-p">力になれる方をご紹介することもあります</p>
-                </div>
-              </div>
+            <h2 className="sec-ttl">決めた施策を、次の一歩につなげる</h2>
+            <p className="sec-desc">診断・面談のあとも継続して相談したい方には、課題や体制に合わせて個別にご案内します。</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {([
+                [ListChecks,"重要な経営課題を後回しにしない","急ぎの仕事に追われる前に、今月取り組む課題と優先順位を整理します。"],
+                [LayoutDashboard,"決めた施策の進捗を確かめる","何を・いつまでに進めると決めたかを振り返り、止まっている理由を確認します。"],
+                [MessagesSquare,"経営判断の壁打ちができる","迷っている選択肢を並べ、何を確かめれば判断できるかを一緒に整理します。"],
+                [Handshake,"必要に応じて外部の専門家と連携","社内だけでは解きにくい課題には、適した専門家との連携をご相談いただけます。"],
+              ] as const).map(([Icon,title,body])=><article className="after-card" key={title}><Icon size={24} aria-hidden="true" className="mb-3 text-[var(--mint-deep)]"/><h3 className="after-h">{title}</h3><p className="after-p">{body}</p></article>)}
             </div>
-            <div className="mt-8 border-t border-[var(--line)] pt-8 text-center">
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-                <p className="serif text-2xl font-bold">月額2万円（税別）</p>
-                <p className="after-p">期間の縛りなし・いつでもやめられます</p>
-              </div>
-              <p className="after-p mt-4">まず無料診断と個別解説（30分）を受けた方が、ご希望に応じてお申し込みいただけます</p>
-            </div>
+            <figure className="mx-auto mt-8 max-w-[860px]">
+              <figcaption className="mb-3 text-sm">進捗を振り返る画面のイメージ（架空の例）</figcaption>
+              <iframe className="block h-[360px] w-full rounded-lg border border-[var(--line)] bg-white sm:h-[460px]" src="/dashboard-sample.html" title="進捗ダッシュボードの見本" loading="lazy" sandbox=""/>
+              <a className="service-link mt-3 inline-block text-sm" href="/dashboard-sample.html" target="_blank" rel="noopener">画面の見本を別タブで見る ↗</a>
+            </figure>
             <div className="mt-8 text-center">
               <PrimaryCta href={start}>まず無料診断を受ける</PrimaryCta>
               <p className="mt-4 text-sm">
@@ -582,7 +579,8 @@ export default function HomePage() {
             <div className="faq-item"><div className="faq-q">社長以外でも受検は可能ですか？</div><div className="faq-a">可能です。ただし経営者専用の設問が中心となりますので、精度の高い結果をお返しするのが難しい場合がございます。</div></div>
             <div className="faq-item"><div className="faq-q">忙しくて時間がとれないのですが、どれくらいかかりますか？</div><div className="faq-a">{v3?"38〜40問の選択式で、所要時間は約5〜10分です。回答は同じブラウザから再開できます。":"診断自体は選択式のため、5分程度で完了します。また、途中保存も可能です。"}</div></div>
             <div className="faq-item"><div className="faq-q">自分の顧客や知り合いに紹介したいのですが、大丈夫ですか？</div><div className="faq-a">はい、可能です。ご自身のビジネスに活用したいという場合は、<a href="#partner" style={{ color: "var(--mint-deep)", fontWeight: 700 }}>社長カルテ Partners</a> もあわせてご覧ください。</div></div>
-            <div className="faq-item"><div className="faq-q">診断のあとも続けて使う場合、費用はかかりますか？</div><div className="faq-a">アフターフォローは月額2万円（税別）です。期間の縛りはなく、いつでもやめられます。まず無料診断と個別解説（30分）を受けた方が、ご希望に応じてお申し込みいただけます。</div></div>
+            <div className="faq-item"><div className="faq-q">面談後も相談できますか？</div><div className="faq-a">はい。継続的なフォローをご希望の方には個別にご案内します。</div></div>
+            {v3&&<div className="faq-item"><div className="faq-q">生成AIにどんな情報を送りますか？</div><div className="faq-a">OpenAI APIに回答・任意の会社属性・診断根拠を送ります。会社名・氏名・メールアドレスは送りません。APIではデータ共有を選択しない限り、回答はモデル学習に使われません。<Link className="service-link" href="/v3/privacy">診断データの取り扱い</Link></div></div>}
           </div>
         </div>
       </section>

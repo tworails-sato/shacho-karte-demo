@@ -19,54 +19,30 @@ function Evidence({items}:{items:EvidenceDisplay[]}){
     <li key={`${item.kind}:${item.id}`} style={accent(item.color)}>{item.name}{item.kind!=="style"&&<small>{score(item.value)} / 4</small>}</li>
   )}</ul>;
 }
-function DetailedRadar({powers}:{powers:DashboardDisplay["powers"]}){
-  const themes=powers.flatMap(p=>p.themes.map(t=>({...t,color:p.color})));
-  const point=(i:number,r:number)=>{
-    const angle=Math.PI*i/8-Math.PI/2;
-    return [260+Math.cos(angle)*r,176+Math.sin(angle)*r];
-  };
-  const shape=(r:number)=>themes.map((_,i)=>point(i,r).join(",")).join(" ");
-  return <figure className="v3-dash-radar">
-    <svg viewBox="0 0 520 352" role="img" aria-label="4カテゴリー別・16テーマのレーダーチャート">
-      <title>16テーマのレーダーチャート</title>
-      {[1,2,3,4].map(n=><polygon key={n} points={shape(n*29)} fill="none" stroke="#cbd9e1"/>)}
-      {themes.map((t,i)=>{
-        const [x,y]=point(i,116),[tx,ty]=point(i,129);
-        const lines=t.name.endsWith("エンゲージメント")?[t.name.slice(0,-8),"エンゲージメント"]:
-          t.id==="investment"?["組織力強化","への投資"]:[t.name];
-        return <g key={t.id}><line x1={260} y1={176} x2={x} y2={y} stroke={t.color} strokeOpacity=".34"/>
-          <text x={tx} y={ty+(lines.length===1?5:0)} textAnchor={Math.abs(tx-260)<8?"middle":tx<260?"end":"start"} fill={t.color}>
-            {lines.map((line,j)=><tspan key={j} x={tx} dy={j?16:0}>{line}</tspan>)}</text></g>;
-      })}
-      {themes.every(t=>t.score!==null)&&<polygon points={themes.map((t,i)=>point(i,t.score!*29).join(",")).join(" ")} fill="#bcdfd8" fillOpacity=".65" stroke="#16786d" strokeWidth="2.5"/>}
-      {themes.map((t,i)=>{
-        if(t.score===null)return null;
-        const next=themes[(i+1)%16], [x,y]=point(i,t.score*29), [nx,ny]=point(i+1,(next.score??0)*29);
-        return <g key={t.id}>{next.score!==null&&<line x1={x} y1={y} x2={nx} y2={ny} stroke={t.color} strokeWidth="2.5"/>}
-          <circle cx={x} cy={y} r={4} fill={t.color}><title>{`${t.name}：${score(t.score)} / 4`}</title></circle></g>;
-      })}
-    </svg>
-    <figcaption><ul className="v3-dash-legend">{powers.map(p=><li key={p.id} style={accent(p.color)}><i/>{p.name}</li>)}</ul></figcaption>
-  </figure>;
-}
+import DetailedRadar from "./DetailedRadar";
 const benefits=[
   [Radar,"診断結果と16テーマの詳しい解説"],
   [BookOpen,"経営実学から読み解く、自社の優先順位"],
   [ListOrdered,"回答とスコアに基づく、自社の現在地の解説"],
   [Compass,"経営スタイルに合った、今後の強化テーマや優先度の提言"]
 ] as const;
-export default function V3DashboardView({report:r,replay,diagnosisId}:{report:DashboardDisplay;replay?:ReactNode;diagnosisId?:string}){
+export default function V3DashboardView({report:r,replay,diagnosisId,feedbackHeader}:{report:DashboardDisplay;replay?:ReactNode;diagnosisId?:string;feedbackHeader?:ReactNode}){
   const main=r.styles.scores.find(s=>s.id===r.styles.main),sub=r.styles.scores.find(s=>s.id===r.styles.sub);
   const StyleIcon=main?styleIcons[main.id]:Compass;
   return <main className="v3-main v3-dashboard">
+    {feedbackHeader}
     {replay&&<aside className="v3-warning">{replay}</aside>}
     <div className="v3-report-masthead"><span>社長カルテ</span><strong>経営診断結果</strong></div>
+    {r.summary&&<><p className="v3-dash-note">約800名の経営者との接点を通じて、会社を成長させる過程での経験や試行錯誤から得た知見を体系化しました。社長カルテでは、これらの知見を「経営実学」と呼んでいます。</p>
+      <section className="v3-dash-section"><Heading n="00">診断サマリー</Heading>
+        <dl className="v3-summary-grid">{([["strength","これまでの成長を支えた力"],["challenge","次の成長に向けた課題"],["priority","今、優先すべきこと"]] as const).map(([k,v])=><div key={k}><dt>{v}</dt><dd>{r.summary![k]}</dd></div>)}</dl>
+        <p>{r.summary.overview}</p></section></>}
     <section className="v3-dash-section v3-dash-type">
-      <Heading n="01">あなたの経営者タイプ</Heading>
+      <Heading n="01">経営スタイルの傾向</Heading>
       <div className="v3-dash-style">
         <div className="v3-dash-profile">
           <div className="v3-dash-profile-title"><span className="v3-icon"><StyleIcon size={38} aria-hidden/></span><div>
-            <h1>{main?main.name+"タイプ":"未判定"}</h1>{main&&<p className="v3-dash-copy">{main.copy}</p>}
+            <h1>{main?main.name+"の傾向":"判定に必要な回答が不足しています"}</h1>{main&&<p className="v3-dash-copy">{main.copy}</p>}
           </div></div>
           {sub&&<p className="v3-dash-sub">サブタイプ <strong>{sub.name}</strong></p>}
           {r.styles.tied.length>1&&<p className="v3-dash-note">同点の傾向：{r.styles.scores.filter(s=>r.styles.tied.includes(s.id)).map(s=>s.name).join("・")}</p>}
@@ -106,7 +82,7 @@ export default function V3DashboardView({report:r,replay,diagnosisId}:{report:Da
       <p className="v3-dash-note">16テーマの詳しい読み解きや、今の経営フェーズにおける優先課題は、フィードバック面談で解説します。</p>
     </section>
     <section className="v3-dash-section">
-      <Heading n="03">今後の成長に向けて</Heading>
+      <Heading n="03">次の成長に向けた強みと課題</Heading>
       <div className="v3-dash-growth">{[
         {name:"さらに伸ばしたい強み",icon:TrendingUp,items:r.strengths},
         {name:"気をつけたいポイント",icon:Target,items:r.cautions}
@@ -115,19 +91,26 @@ export default function V3DashboardView({report:r,replay,diagnosisId}:{report:Da
       </div>)}</div>
     </section>
     <section className="v3-dash-section v3-dash-spot">
-      <Heading n="04">経営の盲点</Heading>
+      <Heading n="04">{r.summary?"先人の知恵から見える、次の成長のヒント":"経営の盲点"}</Heading>
       {r.blindSpot?<><h3 className="v3-dash-group"><Lightbulb size={21} aria-hidden/>{r.blindSpot.title}</h3>
         <Evidence items={r.blindSpot.evidence}/><p>{r.blindSpot.text}</p></>:<p>ご回答の範囲では、優先して指摘できる盲点は見つかりませんでした。</p>}
+      {r.advice&&<><details><summary>根拠となった回答</summary><dl>{r.advice.answers.map(a=><div key={a.question}><dt>{a.question}</dt><dd>{a.answer}</dd></div>)}</dl></details>
+        {r.advice.example&&<div><h3>実際の事例</h3><dl>{([["challenge","課題"],["action","取り組み"],["outcome","結果"],["limits","適用時の注意"]] as const).map(([k,label])=>r.advice!.example![k]&&<div key={k}><dt>{label}</dt><dd>{r.advice!.example![k]}</dd></div>)}</dl></div>}
+        <h3>自社で判断する際の着眼点</h3><p>{r.advice.application}</p></>}
     </section>
     <section className="v3-dash-section v3-dash-meeting">
-      <Heading n="05">フィードバック面談について</Heading>
+      <Heading n="05">次の成長に向けて、社長が変わるべきこと</Heading>
+      {r.summary?<><p>社長カルテの開発者が直接、今回の結果を一緒に読み解きます。</p>
+      <div className="v3-summary-grid">{[["他の経営者は、どう乗り越えたのか","先人が試した選択肢と、自社に応用できる条件を見比べます。"],["今の経営判断は、このままでいいのか","いま進めている施策の前提と、見落としやすい点を確認します。"],["今、何に注力すべきなのか","目標から逆算し、先に取り組む課題を絞ります。"]].map(([h,p])=><div key={h}><h3>{h}</h3><p>{p}</p></div>)}</div>
+      <h3>今回の面談で整理できること</h3><ol className="v3-dash-topics">{r.topics.map((topic,i)=><li key={topic}><span>0{i+1}</span>{topic}</li>)}</ol>
+      <p className="v3-dash-note">希望者のみ・約30分。個別の実行計画の作成や成果物の納品は含みません。</p></>:<>
       <p className="v3-dash-meeting-intro">今回の診断結果の見方や背景を解説し、具体的にどの改善から着手するとよいか、一緒に優先順位を整理します。相談できることと面談で得られることは、以下をご確認ください。</p>
       <div className="v3-dash-meeting-grid">
         <div><h3>① 今回の結果から相談できること</h3><ol className="v3-dash-topics">{r.topics.map((topic,i)=><li key={i}><span>{String(i+1).padStart(2,"0")}</span>{topic}</li>)}</ol></div>
         <div><h3>② フィードバック面談で得られること</h3><ul className="v3-dash-benefits">{benefits.map(([Icon,text])=><li key={text}><Icon size={18} aria-hidden/>{text}</li>)}</ul></div>
       </div>
-      <div className="v3-dash-cta"><p><strong>フィードバック面談時に、診断データをお渡しします。</strong><br/>所要時間は30分程度です。無理な営業や契約の勧誘は行いません。</p>
-        {!replay&&(diagnosisId?<V3Booking diagnosisId={diagnosisId}/>:<InterviewForm/>)}</div>
+      </>}{!feedbackHeader&&<div className="v3-dash-cta"><p><strong>フィードバック面談時に、診断データをお渡しします。</strong></p>
+        {!replay&&(diagnosisId?<V3Booking diagnosisId={diagnosisId}/>:<InterviewForm/>)}</div>}
     </section>
   </main>;
 }

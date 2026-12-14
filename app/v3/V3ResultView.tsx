@@ -7,11 +7,12 @@ import V3DashboardView from "./V3DashboardView";
 
 const icons={strategy:Compass,sales:Handshake,value:Gem,execution:Wrench,people:Users,numbers:ChartNoAxesCombined,venture:Telescope};
 
-export default function V3ResultView({report,replay,diagnosisId}:{report:PublicReport;replay?:ReactNode;diagnosisId?:string}){
-  if(report.dashboard)return <V3DashboardView report={report.dashboard} replay={replay} diagnosisId={diagnosisId}/>;
+export default function V3ResultView({report,replay,diagnosisId,feedbackHeader}:{report:PublicReport;replay?:ReactNode;diagnosisId?:string;feedbackHeader?:ReactNode}){
+  if(report.dashboard)return <V3DashboardView report={report.dashboard} replay={replay} diagnosisId={diagnosisId} feedbackHeader={feedbackHeader}/>;
   const Icon=report.style?icons[report.style.id]:CircleHelp;
   const s=report.sections;
   return <main className="v3-main v3-result">
+    {feedbackHeader}
     {replay&&<div className="v3-warning" role="note"><strong>審査不合格または未確定・開発専用プレビュー</strong><p>保存済みAI生成文です。この画面は正式な診断結果ではありません。</p>{replay}</div>}
     <header><p className="v3-eyebrow">あなたの経営者タイプ</p><div className="v3-row v3-small-gap"><div className="v3-icon"><Icon size={40} aria-hidden/></div><h1>{report.style?.name??(report.styleStatus==="traits"?"経営への向き合い方":"経営者タイプは判定保留")}</h1></div>
       {report.style&&<p className="v3-small-gap">{report.styleStatus==="orientation"?"思考特性と今後の成長志向に共通するタイプです。":report.style.description}</p>}
@@ -30,7 +31,7 @@ export default function V3ResultView({report,replay,diagnosisId}:{report:PublicR
       {report.blindSpot?<><h3 className="v3-gap">{report.blindSpot.title}</h3><p className="v3-small-gap">{report.blindSpot.text}</p></>:<p className="v3-gap">ご回答の範囲では、優先して指摘できる盲点は見つかりませんでした。</p>}
     </section>
     <section className="v3-band"><h2>06　フィードバック面談</h2>{report.topics.length>0&&<ol className="v3-facts">{report.topics.map((t,i)=><li key={t}>{i+1}. {t}</li>)}</ol>}
-      {!replay&&<>{!report.topics.length&&<p className="v3-gap">フィードバック面談では、今回の結果をもとに、目標に向けて何から取り組むかを一緒に整理します。</p>}<InterviewForm/><p className="v3-muted v3-gap">無理な営業・契約の勧誘は行いません。</p></>}
+      {!replay&&!feedbackHeader&&<>{!report.topics.length&&<p className="v3-gap">フィードバック面談では、今回の結果をもとに、目標に向けて何から取り組むかを一緒に整理します。</p>}<InterviewForm/><p className="v3-muted v3-gap">無理な営業・契約の勧誘は行いません。</p></>}
     </section>
   </main>;
 }

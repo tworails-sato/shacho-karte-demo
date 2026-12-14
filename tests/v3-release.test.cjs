@@ -17,6 +17,21 @@ const {dashboardMetrics}=load("lib/v3/dashboard.ts");
 const {dashboardInput,dashboardRequest}=load("lib/v3/dashboard-report.ts");
 const {USAGE_TERMS_VERSION}=load("lib/v3/answer-data.ts");
 const {qaCase}=load("lib/v3/qa-cases.ts");
+test("library preserves 29 source records and their rule snapshots; only related, approved case excerpts reach the provider",()=>{
+  const {applyLibrary,seedLibrary}=load("lib/v3/library.ts");
+  const rows=seedLibrary("preview");
+  assert.deepEqual(["principle","core","auxiliary"].map(k=>rows.filter(r=>r.kind===k).length),[5,20,4]);
+  assert.equal(rows.filter(r=>r.original.rule).length,17);
+  const {answers,attributes}=qaCase("sales"),base=dashboardInput(evaluate(answers,attributes),true);
+  const anchor="TR-01",eligible={...base,eligible:[{id:anchor}]};
+  const example={id:"CASE-test",kind:"case",status:"active",revision:2,fields:{related:anchor,title:"SECRET_CASE_NAME",source:"PRIVATE_INTERVIEW",publicChallenge:"課題",publicAction:"行動",publicOutcome:"結果"}};
+  const selected=applyLibrary(eligible,[...rows,example]);
+  assert.equal(selected.cases[0].revision,2);assert.doesNotMatch(JSON.stringify(selected.cases),/SECRET|PRIVATE/);
+  for(const status of ["draft","inactive"])assert.equal(applyLibrary(eligible,[...rows,{...example,status}]).cases.length,0);
+  assert.equal(applyLibrary({...base,eligible:[]},[...rows,example]).cases.length,0);
+  assert.equal(applyLibrary(eligible,[...rows.map(r=>r.id===anchor?{...r,status:"inactive"}:r),example]).cases.length,0);
+  assert.throws(()=>applyLibrary(base,rows.slice(1)));
+});
 const {POST}=load("app/api/v3/evaluate/route.ts");
 const makeRequest=(body,origin="https://preview.example.test",cookie="")=>new NextRequest("https://preview.example.test/api/v3/evaluate",{
   method:"POST",headers:{"Content-Type":"application/json",origin,cookie},body:JSON.stringify(body)
@@ -79,6 +94,37 @@ test("migration scopes reservations and limits to an environment and revokes ano
   assert.match(sql,/revoke all on public\.v3_diagnoses from public,anon,authenticated/);
   assert.match(sql,/to service_role/);
 });
+test("admin exposes company attributes only on the authorized, environment-scoped detail route",async()=>{
+  const {GET}=load("app/api/v3/admin/route.ts"), originalFetch=global.fetch;
+  const config={V3_ENABLED:"1",V3_ADMIN_TOKEN:"admin-test-secret".repeat(3),VERCEL_ENV:"preview",
+    NEXT_PUBLIC_SUPABASE_URL:"https://db.test",SUPABASE_SERVICE_ROLE_KEY:"test-only"};
+  const old=Object.fromEntries(Object.keys(config).map(k=>[k,process.env[k]]));
+  Object.assign(process.env,config);
+  const id="e9389cba-3971-4505-90ba-a4281b7b1070",calls=[];
+  const base="https://preview.example.test/api/v3/admin";
+  const request=(query,authorized)=>new NextRequest(base+query,{headers:authorized?{authorization:`Bearer ${config.V3_ADMIN_TOKEN}`}:{}});
+  global.fetch=async input=>{
+    const url=new URL(input);calls.push(url);
+    return Response.json(url.searchParams.has("id")?[{id,attributes_json:{revenue:"1〜2億円未満"}}]:[]);
+  };
+  try{
+    assert.equal((await GET(request(`?id=${id}`,false))).status,401);
+    assert.equal(calls.length,0);
+    const list=await GET(request("",true));
+    assert.equal(list.status,200);
+    assert.doesNotMatch(calls[0].searchParams.get("select"),/attributes_json|result_json/);
+    const detail=await GET(request(`?id=${id}`,true));
+    assert.equal(detail.headers.get("cache-control"),"no-store");
+    assert.deepEqual((await detail.json()).data.attributes_json,{revenue:"1〜2億円未満"});
+    assert.equal(calls[1].searchParams.get("environment"),"eq.preview");
+    assert.equal(calls[1].searchParams.get("status"),"eq.complete");
+    assert.equal(calls[1].searchParams.get("contact_at"),"not.is.null");
+    assert.match(calls[1].searchParams.get("select"),/attributes_json/);
+  }finally{
+    global.fetch=originalFetch;
+    for(const [key,value] of Object.entries(old))if(value===undefined)delete process.env[key];else process.env[key]=value;
+  }
+});
 test("persistent flow reserves once, serves the saved result and isolates report ownership",async()=>{
   const priorFetch=global.fetch;
   const config={NEXT_PUBLIC_SUPABASE_URL:"https://db.test",SUPABASE_SERVICE_ROLE_KEY:"test-only",V3_IP_HASH_SECRET:"test-only-secret".repeat(4),
@@ -90,6 +136,7 @@ test("persistent flow reserves once, serves the saved result and isolates report
   const section=text=>({text,analysisIds:["fact"]});
   const insight={...section("確認する論点"),title:"確認の手がかり",resultIds:["theme:profitability","theme:market"]};
   const draft={claims:[{id:"fact",kind:"A",summary:"回答の内容",evidenceIds:["q5"],knowledgeIds:[],counterIds:[]}],profile:section("人物像"),
+    summary:Object.fromEntries(["strength","challenge","priority","overview"].map(k=>[k,section(k)])),advice:null,
     powers:Object.fromEntries(["business","market","organization","management"].map(k=>[k,section("観測した傾向")])),
     strengths:[insight],cautions:[insight],blindSpot:null,topics:[section("面談論点1"),section("面談論点2")]};
   global.fetch=async(input,init)=>{

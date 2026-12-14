@@ -83,7 +83,13 @@ export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,
   try{
     const reserved=performance.now(), metrics=dashboardMetrics(e), analysis=analyzeEvaluation(e);
     const knowledgeMs=Math.round(performance.now()-reserved);
-    const {report,model,processing}=await generateV3Persistent(analysis,metrics);
+    let library:import("./library-fields").Entry[]|undefined;
+    if(process.env.V3_LIBRARY_ENABLED==="1"){
+      const snapshot=await db.from("v3_library_current").select("id,revision,kind,status,fields").eq("environment",env).order("id");
+      if(snapshot.error||!snapshot.data||snapshot.data.length>=1000)throw new AiFailure("not_configured");
+      library=snapshot.data;
+    }
+    const {report,model,processing}=await generateV3Persistent(analysis,metrics,fetch,library);
     const completed=new Date().toISOString();
     const timing={...processing,scoringMs,knowledgeMs,reservationMs:Math.round(reserved-reservationStarted)};
     const saveStarted=performance.now();
