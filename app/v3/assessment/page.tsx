@@ -7,6 +7,7 @@ import { attributeOptions, sections, commonQuestions, type Attributes, type Ques
 import { USAGE_TERMS_VERSION, validAnswer, type Draft } from "@/lib/v3/answer-data";
 import { useV3Draft } from "../useV3Draft";
 import QuestionInput from "../QuestionInput";
+import {trackFunnel} from "../usage-client";
 async function prepare(draft:Draft,signal?:AbortSignal):Promise<Question[]>{
   const reply=await fetch("/api/v3/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",...draft}),signal});
   if(!reply.ok)throw new Error("prepare");
@@ -44,7 +45,11 @@ export default function V3Assessment(){
     }
     const value={...draft,step:step===0?Math.max(1,draft.step):Math.min(5,step+1)};
     update(value);setTermsReview(false);setError("");setMessage("");
-    if(step===5 || (step===4&&selected?.length===0)){router.push("/v3/result");return;}
+    if(step===0)trackFunnel("started");
+    if(step===5 || (step===4&&selected?.length===0)){
+      trackFunnel("answered",{version:draft.version,termsVersion:draft.termsVersion,answers:draft.answers,attributes:draft.attributes});
+      router.push("/v3/result");return;
+    }
     window.scrollTo({top:0,behavior:"instant"});heading.current?.focus();
   }
   return <main className="v3-main v3-narrow v3-assessment"><div className="v3-stepbar"><div className="v3-row v3-between">{step>0&&<span className="v3-status">{step===5?"追加の確認":`設問 ${step} / 4`}</span>}<span className="v3-muted">{count} / {total}問 回答済み</span></div><div className="v3-progress" data-tone={tone} role="progressbar" aria-label="診断の進捗" aria-valuenow={count} aria-valuemin={0} aria-valuemax={total}><span style={{width:`${count/total*100}%`}}/></div>

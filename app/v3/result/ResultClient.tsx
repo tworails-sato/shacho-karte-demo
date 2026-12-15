@@ -7,6 +7,7 @@ import { USAGE_TERMS_VERSION } from "@/lib/v3/answer-data";
 import { useV3Draft } from "../useV3Draft";
 import V3ResultView from "../V3ResultView";
 import V3DashboardView from "../V3DashboardView";
+import {captureAttribution} from "../usage-client";
 
 const errorMessages:Record<string,string>={
   not_configured:"AIの接続設定が完了していないため、結果はまだ生成できません。",
@@ -59,7 +60,7 @@ export default function V3Result(){
     if(lock.current)return;
     lock.current=true;setBusy(true);setError("");
     try{
-      const r=await fetch("/api/v3/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"generate",...draft})});
+      const r=await fetch("/api/v3/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"generate",...draft,attribution:captureAttribution()})});
       const data=await r.json();
       if(r.ok&&data.resultUrl){
         const id=/^\/v3\/result\/([a-f0-9-]{36})$/.exec(data.resultUrl)?.[1];

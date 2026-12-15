@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import { CalendarDays } from "lucide-react";
+import {trackFunnel} from "./usage-client";
 export function V3Booking({diagnosisId}:{diagnosisId:string}){
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   return <details className="v3-booking">
-    <summary className="v3-btn"><CalendarDays size={18} aria-hidden/>無料で個別フィードバックを受ける</summary>
+    <summary className="v3-btn" onClick={()=>trackFunnel("meeting_clicked",{id:diagnosisId})}><CalendarDays size={18} aria-hidden/>無料で個別フィードバックを受ける</summary>
     <form className="v3-gap" onSubmit={async event=>{
       event.preventDefault();
       if(busy)return;

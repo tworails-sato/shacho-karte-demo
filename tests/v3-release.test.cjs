@@ -33,6 +33,18 @@ test("library preserves 29 source records and their rule snapshots; only related
   assert.throws(()=>applyLibrary(base,rows.slice(1)));
 });
 const {POST}=load("app/api/v3/evaluate/route.ts");
+test("usage migration stays additive and PDF registration is gated by origin and owner",async()=>{
+  const sql=fs.readFileSync("supabase/add_karte_result_funnel.sql","utf8");
+  assert.doesNotMatch(sql,/v3_diagnoses|\b(?:drop|update|delete)\b/i);
+  for(const name of ["karte_results","karte_leads","karte_funnel_events"])assert.match(sql,new RegExp("alter table public\\."+name+" enable row level security"));
+  const old=process.env.V3_ENABLED;process.env.V3_ENABLED="1";
+  try{
+    const request=origin=>new NextRequest("https://preview.example.test/api/v3/pdf-lead",{method:"POST",headers:{origin},body:"{}"});
+    const {POST:pdf}=load("app/api/v3/pdf-lead/route.ts");
+    assert.equal((await pdf(request("https://wrong.example.test"))).status,403);
+    assert.equal((await pdf(request("https://preview.example.test"))).status,404);
+  }finally{if(old===undefined)delete process.env.V3_ENABLED;else process.env.V3_ENABLED=old;}
+});
 const makeRequest=(body,origin="https://preview.example.test",cookie="")=>new NextRequest("https://preview.example.test/api/v3/evaluate",{
   method:"POST",headers:{"Content-Type":"application/json",origin,cookie},body:JSON.stringify(body)
 });
@@ -132,10 +144,11 @@ test("persistent flow reserves once, serves the saved result and isolates report
   const previous=Object.fromEntries(Object.keys(config).map(k=>[k,process.env[k]]));
   Object.assign(process.env,config);
   const id="e9389cba-3971-4505-90ba-a4281b7b1070",token="a".repeat(64);
-  let stored,providerCalls=0;
+  let stored,usage,providerCalls=0;
   const section=text=>({text,analysisIds:["fact"]});
   const insight={...section("確認する論点"),title:"確認の手がかり",resultIds:["theme:profitability","theme:market"]};
   const draft={claims:[{id:"fact",kind:"A",summary:"回答の内容",evidenceIds:["q5"],knowledgeIds:[],counterIds:[]}],profile:section("人物像"),
+    nextStep:{theme:"conversion",answerIds:["q5","q7"],opening:"商談の受注率を上げるのが一手になりそうです。",hypothesis:"商談の進め方が成果を左右しているかもしれません。",dilemma:"どこを変えるかという迷いはありませんか。",action:"直近の商談で相手に聞かれたことを書き出してみてください。"},
     summary:Object.fromEntries(["strength","challenge","priority","overview"].map(k=>[k,section(k)])),advice:null,
     powers:Object.fromEntries(["business","market","organization","management"].map(k=>[k,section("観測した傾向")])),
     strengths:[insight],cautions:[insight],blindSpot:null,topics:[section("面談論点1"),section("面談論点2")]};
@@ -151,6 +164,10 @@ test("persistent flow reserves once, serves the saved result and isolates report
         output:[{content:[{type:"output_text",text:JSON.stringify(draft)}]}]});
     }
     assert.equal(url.hostname,"db.test");
+    if(url.pathname.endsWith("/karte_results")){
+      usage=JSON.parse(init.body);
+      return Response.json({id:usage.id});
+    }
     if(url.pathname.endsWith("/rpc/v3_reserve_diagnosis")){
       const data=JSON.parse(init.body);
       assert.equal(data.p_environment,"preview");
@@ -167,7 +184,8 @@ test("persistent flow reserves once, serves the saved result and isolates report
   try{
     const scenario=qaCase("sales"),e=evaluate(scenario.answers,scenario.attributes);
     const request=makeRequest({});
-    const ownerRequest=(action,termsVersion)=>makeRequest({action,termsVersion,version:load("lib/v3/questions.ts").V3_VERSION,...scenario},
+    const ownerRequest=(action,termsVersion)=>makeRequest({action,termsVersion,version:load("lib/v3/questions.ts").V3_VERSION,...scenario,
+      attribution:{utm_source:"newsletter",utm_campaign:"name@example.test",referrer:"https://example.org/private?email=x"}},
       "https://preview.example.test",`karte_v3_owner=${token}`);
     const before=await POST(ownerRequest("lookup"));
     assert.equal(before.status,404);
@@ -180,6 +198,13 @@ test("persistent flow reserves once, serves the saved result and isolates report
     assert.equal([first,second].find(r=>r.resultUrl).report.dashboard.profile,"人物像");
     assert.equal(stored.scores_json.processing.usage.input_tokens,100);
     assert.equal(stored.scores_json.usageTerms.version,USAGE_TERMS_VERSION);
+    assert.notEqual(usage.id,id);
+    assert.equal(usage.owner_hash,undefined);
+    assert.equal(usage.ip_hash,undefined);
+    assert.equal(usage.contact_json,undefined);
+    assert.equal(usage.attributes,undefined);
+    assert.deepEqual(usage.attribution,{utm_source:"newsletter",referrer:"example.org"});
+    assert.equal(usage.next_step_text.split("\n\n").length,2);
     assert.ok(Date.parse(stored.scores_json.usageTerms.recordedAt));
     assert.deepEqual(await POST(ownerRequest("lookup")).then(r=>r.json()),{resultUrl:`/v3/result/${id}`});
     assert.deepEqual(await release.persistentV3Result(request,e,token,true),{url:`/v3/result/${id}`});

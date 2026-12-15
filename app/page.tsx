@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import V3LandingSample from "./V3LandingSample";
+import CaptureAttribution from "./v3/CaptureAttribution";
 import { ArrowRight, Cpu, Handshake, LayoutDashboard, ListChecks, MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -109,6 +110,7 @@ export default function HomePage() {
   const v3=process.env.V3_ENABLED==="1",start=v3?"/v3/assessment":"/basic-info";
   return (
     <main className="karte-lp">
+      {v3&&<CaptureAttribution/>}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
 

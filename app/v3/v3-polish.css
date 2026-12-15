@@ -114,14 +114,15 @@
 .v3-dash-evidence small {font-weight:500;color:var(--v3-muted)}
 .v3-dash-insight h4 {font:700 20px/1.55 var(--v3-serif);margin:7px 0 3px}
 .v3-dash-insight p {color:#273c4d;line-height:1.8}
-.v3-dash-spot {padding:28px;border:0;border-left:4px solid var(--v3-mint);background:var(--v3-navy-mid);color:#fff}
-.v3-dashboard .v3-dash-spot .v3-dash-heading {font:700 14px/1.6 var(--v3-sans);margin-bottom:10px;color:#deecee}
-.v3-dash-spot .v3-dash-heading span,.v3-dash-spot .v3-dash-group svg {color:var(--v3-mint)}
-.v3-dashboard .v3-dash-spot h3 {font:700 29px/1.45 var(--v3-serif)}
-.v3-dash-spot .v3-dash-evidence {margin:12px 0 8px}
-.v3-dash-spot .v3-dash-evidence li,.v3-dash-spot .v3-dash-evidence small {color:#c9e9e3}
-.v3-dash-spot .v3-dash-evidence li+li::before {color:#a1c0c9}
-.v3-dash-spot>p {max-width:760px;color:#e3edf2}
+.v3-dash-next {padding:28px;border:0;border-left:4px solid var(--v3-mint);background:var(--v3-navy-mid);color:#fff;break-inside:avoid}
+.v3-dashboard .v3-dash-next .v3-dash-heading {color:#fff}
+.v3-dash-next .v3-dash-heading span {color:var(--v3-mint)}
+.v3-dash-next>p {max-width:760px;color:#e3edf2}
+.v3-dash-next>p+p {margin-top:1em}
+.v3-pdf-save {margin-block:24px}
+.v3-pdf-save form {max-width:430px}
+.v3-pdf-save>a {display:inline-block;margin-top:8px}
+.v3-watermark {display:flex;gap:8px;justify-content:flex-end;align-items:center;border-top:1px solid #e3ebee;padding-top:10px;margin-top:22px;font-size:11px;color:#425668}
 .v3-dash-meeting-grid {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
 .v3-dash-meeting-intro {max-width:720px;margin:0 0 24px;line-height:1.8}
 .v3-dashboard .v3-dash-meeting-grid h3 {font-size:16px;margin-bottom:6px}
@@ -164,8 +165,7 @@
   .v3-dashboard .v3-dash-power h3 svg {width:16px;height:16px}
   .v3-dash-score strong {font-size:36px}
   .v3-dash-power>p:last-child {font-size:13px}
-  .v3-dash-spot {padding:18px 15px}
-  .v3-dashboard .v3-dash-spot h3 {font-size:24px}
+  .v3-dash-next {padding:18px 15px}
   .v3-result-wait {min-height:340px}
   .v3-dash-cta .v3-btn {width:100%}
 }
@@ -199,8 +199,8 @@
   .v3-dash-insight {padding-top:6px;margin-top:5px}
   .v3-dash-insight h4 {font-size:15px;margin:3px 0}
   .v3-dash-evidence li {font-size:11px}
-  .v3-dash-spot {padding:10px 13px}
-  .v3-dashboard .v3-dash-spot h3 {font-size:19px}
+  .v3-dash-next {padding:10px 13px}
+  .v3-pdf-save {display:none}
   .v3-dash-topics li,.v3-dash-benefits li {font-size:11px;padding:5px 0}
   .v3-dash-cta {display:block!important;margin-top:4px;padding:6px 8px}
   .v3-dash-cta .v3-btn,.v3-dash-cta .v3-dialog,.v3-report-print,.v3-booking {display:none!important}

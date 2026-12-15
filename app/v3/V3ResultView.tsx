@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import V3Radar from "./V3Radar";
 import InterviewForm from "./InterviewForm";
 import V3DashboardView from "./V3DashboardView";
+import ResultWatermark from "./ResultWatermark";
 
 const icons={strategy:Compass,sales:Handshake,value:Gem,execution:Wrench,people:Users,numbers:ChartNoAxesCombined,venture:Telescope};
 
@@ -31,7 +32,8 @@ export default function V3ResultView({report,replay,diagnosisId,feedbackHeader}:
       {report.blindSpot?<><h3 className="v3-gap">{report.blindSpot.title}</h3><p className="v3-small-gap">{report.blindSpot.text}</p></>:<p className="v3-gap">ご回答の範囲では、優先して指摘できる盲点は見つかりませんでした。</p>}
     </section>
     <section className="v3-band"><h2>06　フィードバック面談</h2>{report.topics.length>0&&<ol className="v3-facts">{report.topics.map((t,i)=><li key={t}>{i+1}. {t}</li>)}</ol>}
-      {!replay&&!feedbackHeader&&<>{!report.topics.length&&<p className="v3-gap">フィードバック面談では、今回の結果をもとに、目標に向けて何から取り組むかを一緒に整理します。</p>}<InterviewForm/><p className="v3-muted v3-gap">無理な営業・契約の勧誘は行いません。</p></>}
+      {!replay&&!feedbackHeader&&<>{!report.topics.length&&<p className="v3-gap">フィードバック面談では、今回の結果をもとに、目標に向けて何から取り組むかを一緒に整理します。</p>}<InterviewForm/></>}
     </section>
+    <ResultWatermark/>
   </main>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import {resetFunnelAttempt} from "./usage-client";
 import { useEffect, useState } from "react";
 import { V3_VERSION } from "@/lib/v3/questions";
 import { emptyAttributes, type Draft } from "@/lib/v3/answer-data";
@@ -12,6 +13,6 @@ export function useV3Draft() {
   useEffect(()=>{try{const saved=readDraft();if(saved){setDraft(saved);setHasSaved(true);}}catch{setStorageError("保存データを読み込めません。保存設定を確認するか、最初からやり直してください。");}setReady(true);},[]);
   function persist(next:Draft){try{writeDraft(next);setHasSaved(true);setStorageError("");}catch{setStorageError("このブラウザに保存できませんでした。回答は画面に残っています。保存を再試行してください。");}}
   function update(next:Draft){const value={...next,updatedAt:new Date().toISOString()};setDraft(value);persist(value);}
-  function reset(){try{removeDraft();setDraft(freshDraft());setHasSaved(false);setStorageError("");}catch{setStorageError("保存データを削除できませんでした。ブラウザの設定をご確認ください。");}}
+  function reset(){try{removeDraft();resetFunnelAttempt();setDraft(freshDraft());setHasSaved(false);setStorageError("");}catch{setStorageError("保存データを削除できませんでした。ブラウザの設定をご確認ください。");}}
   return {draft,update,ready,hasSaved,reset,storageError,retry:()=>persist(draft)};
 }

@@ -4,6 +4,7 @@ import { USAGE_TERMS_VERSION, validateDraftAnswers } from "@/lib/v3/answer-data"
 import { commonQuestions, V3_VERSION } from "@/lib/v3/questions";
 import { AiFailure, generateAiReport } from "@/lib/v3/ai-provider";
 import { qaCase } from "@/lib/v3/qa-cases";
+import {cleanAttribution} from "@/lib/v3/funnel-data";
 import { isV3Local,isV3Token,newV3Owner,persistentV3Result,V3_COOKIE,V3_COOKIE_AGE,v3Enabled } from "@/lib/v3/release";
 export const runtime="nodejs";
 export const maxDuration=120;
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
       if(!isV3Token(token))return json({code:"owner_missing"},409);
       const lookup=body.action==="lookup";
       const result=await persistentV3Result(request,scored,token,lookup,Math.round(performance.now()-scoringStarted),
-        lookup?undefined:{version:USAGE_TERMS_VERSION,recordedAt:new Date().toISOString()});
+        lookup?undefined:{version:USAGE_TERMS_VERSION,recordedAt:new Date().toISOString()},cleanAttribution(body.attribution));
       return "url" in result?json({resultUrl:result.url,...("report" in result?{report:result.report}:{})}):
         json({code:result.code},result.status);
     }

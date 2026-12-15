@@ -6,6 +6,8 @@ import { DASHBOARD_VERSION, comparisonRecord, dashboardMetrics } from "./dashboa
 import { V3_VERSION } from "./questions";
 import { analyzeEvaluation, type ScoredEvaluation } from "./engine";
 import { AiFailure, assertV3GenerationConfigured, generateV3Persistent, type PublicReport } from "./ai-provider";
+import {deferUsage,notifyByEmail,resultMessage,saveUsageResult,type ResultData} from "./usage";
+import type {Attribution} from "./funnel-data";
 
 export const V3_COOKIE="karte_v3_owner";
 export const V3_COOKIE_AGE=90*86400;
@@ -53,7 +55,17 @@ export async function linkV3Contact(token:string,id:string,contact:{companyName:
   if(error)throw error;
   return Boolean(data);
 }
-export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,token:string,lookup:boolean,scoringMs=0,usageTerms?:{version:string;recordedAt:string}){
+export async function ownedV3PdfData(token:string,id:string):Promise<{db:ReturnType<typeof v3Db>;result:ResultData}|null>{
+  if(!isV3Token(token)||!isV3Id(id))return null;
+  const db=v3Db(),env=environment();
+  const {data,error}=await db.from("v3_diagnoses").select("answers_json,result_json,completed_at").eq("environment",env)
+    .eq("id",id).eq("owner_hash",ownerHash(token)).eq("status","complete").maybeSingle();
+  if(error)throw error;
+  if(!data?.result_json?.dashboard)return null;
+  return {db,result:{diagnosisId:id,environment:env,completedAt:data.completed_at,answers:data.answers_json,
+    dashboard:data.result_json.dashboard as import("./dashboard-report").DashboardDisplay}};
+}
+export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,token:string,lookup:boolean,scoringMs=0,usageTerms?:{version:string;recordedAt:string},attribution?:Attribution){
   const started=performance.now();
   const db=v3Db(), owner=ownerHash(token), fingerprint=answerFingerprint(e), env=environment();
   const state=(status:string,id:string,createdAt?:string)=>status==="complete"?{url:`/v3/result/${id}`}:{
@@ -98,6 +110,10 @@ export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,
       completed_at:completed,model
     }).eq("id",id).eq("environment",env).eq("status","generating").select("id").single();
     if(saved.error)throw saved.error;
+    const resultData:ResultData={diagnosisId:id,environment:env,completedAt:completed,answers:e.answers,dashboard:report.dashboard,attribution};
+    try{
+      if((await saveUsageResult(db,resultData)).created)deferUsage(()=>notifyByEmail("社長カルテ｜診断完了",resultMessage(resultData)));
+    }catch{console.warn("v3 anonymous result recording failed");}
     console.info("v3.processing",{id,environment:env,...timing,saveMs:Math.round(performance.now()-saveStarted),serverMs:Math.round(performance.now()-started)+scoringMs});
     return {url:`/v3/result/${id}`,report};
   }catch(error){
