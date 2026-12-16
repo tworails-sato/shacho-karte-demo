@@ -6,13 +6,13 @@ import {meetingOutcomes} from "./next-step";
 
 export function makeResultPdf(d:DashboardDisplay):Promise<Buffer>{
   return new Promise((resolve,reject)=>{
-    const doc=new PDFDocument({size:"A4",margin:44,bufferPages:true,autoFirstPage:false});
+    const font=join(process.cwd(),"node_modules/@expo-google-fonts/noto-sans-jp/400Regular/NotoSansJP_400Regular.ttf");
+    const doc=new PDFDocument({size:"A4",margin:44,bufferPages:true,autoFirstPage:false,font});
     const chunks:Buffer[]=[];
     doc.on("data",c=>chunks.push(c));
     doc.on("end",()=>resolve(Buffer.concat(chunks)));
     doc.on("error",reject);
-    doc.registerFont("Japanese",join(process.cwd(),"node_modules/@expo-google-fonts/noto-sans-jp/400Regular/NotoSansJP_400Regular.ttf"));
-    doc.addPage().font("Japanese");
+    doc.addPage();
     const logo=join(process.cwd(),"public/images/shacho-karte-logo.png");
     const title=(s:string)=>{if(doc.y>doc.page.height-105)doc.addPage();doc.moveDown(.45).fillColor("#102a40").fontSize(15).text(s);};
     const para=(s:string)=>doc.fillColor("#263847").fontSize(10.5).text(s,{lineGap:3}).moveDown(.35);
@@ -81,3 +81,4 @@ export function makeResultPdf(d:DashboardDisplay):Promise<Buffer>{
     doc.end();
   });
 }
+

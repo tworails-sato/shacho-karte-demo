@@ -31,11 +31,15 @@ export async function POST(request:NextRequest){
     }
     const attempt=isV3Id(body.attempt)?body.attempt:id;
     deferUsage(()=>markFunnel(owned.db,owned.result.environment,owner,attempt,"result_registered"));
+    let deliveryStage="pdf";
     try{
-      await sendResultEmail(email,id,owned.result.dashboard,await makeResultPdf(owned.result.dashboard));
-    }catch{return json({error:"登録は完了しましたが、メールを送信できませんでした。同じメールアドレスでもう一度お試しください。"},502);}
+      const pdf=await makeResultPdf(owned.result.dashboard);
+      deliveryStage="email";
+      await sendResultEmail(email,id,owned.result.dashboard,pdf);
+    }catch{console.warn("v3 result delivery failed",{stage:deliveryStage});return json({error:"登録は完了しましたが、メールを送信できませんでした。同じメールアドレスでもう一度お試しください。"},502);}
     const {error}=await owned.db.from("karte_leads").update({delivery_sent_at:new Date().toISOString()}).eq("result_id",id).is("delivery_sent_at",null);
     if(error)console.warn("v3 result delivery timestamp could not be saved");
     return json({ok:true});
   }catch{return json({error:"登録できませんでした。時間をおいてお試しください。"},503);}
 }
+
