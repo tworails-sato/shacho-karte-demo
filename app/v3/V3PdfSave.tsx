@@ -1,6 +1,6 @@
 "use client";
 import {useRef,useState} from "react";
-import {Mail} from "lucide-react";
+import {Mail,Printer} from "lucide-react";
 import {funnelAttempt} from "./usage-client";
 
 export default function V3PdfSave({diagnosisId}:{diagnosisId:string}){
@@ -9,7 +9,7 @@ export default function V3PdfSave({diagnosisId}:{diagnosisId:string}){
   return <section className="v3-pdf-save" aria-labelledby="v3-result-email-title">
     <h3 id="v3-result-email-title">まずは結果を手元に残したい方へ</h3>
     <p>お名前とメールアドレスをご入力いただくと、診断結果をPDFでお届けします。</p>
-    {sent?<p role="status" className="v3-gap">診断結果のメール送信を受け付けました。受信トレイをご確認ください。</p>:<form className="v3-gap" onSubmit={async e=>{
+    {sent?<div className="v3-gap"><p role="status">結果送付の登録が完了しています。</p><button className="v3-btn v3-secondary v3-small-gap" type="button" onClick={()=>window.print()}><Printer size={18} aria-hidden/>診断結果をPDFに保存</button></div>:<form className="v3-gap" onSubmit={async e=>{
       e.preventDefault();
       if(running.current)return;
       const fields=new FormData(e.currentTarget);
@@ -31,3 +31,4 @@ export default function V3PdfSave({diagnosisId}:{diagnosisId:string}){
     <a className="v3-muted underline" href="/v3/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>
   </section>;
 }
+

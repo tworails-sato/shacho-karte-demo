@@ -48,15 +48,13 @@ test('three synthetic profiles project different next steps from real answer lab
   }
 });
 
-test("creates a Japanese PDF and attaches only that server-generated result to a single Resend email",async()=>{
+test("attaches the rendered PDF unchanged to a single Resend email",async()=>{
   const scenario=qaCase("sales"),metrics=dashboardScoring.dashboardMetrics(engine.evaluate(scenario.answers,scenario.attributes));
   const dashboard={...metrics,profile:"診断の確認です。",powerComments:{business:"事業",market:"市場",organization:"組織",management:"経営"},
     strengths:[],cautions:[],blindSpot:null,topics:["整理することを確かめます。","急がない施策を決めます。"],
     nextStep:{theme:"conversion",paragraphs:["受注まで進む商談の条件を確かめる余地がありそうです。"],emailSummary:"商談の受注率を上げることが次の一手になりそうです。"}};
-  const {makeResultPdf}=load("lib/v3/result-pdf.ts"),{sendResultEmail}=load("lib/v3/result-email.ts");
-  const pdf=await makeResultPdf(dashboard);
-  assert.match(pdf.subarray(0,8).toString(),/^%PDF/);
-  assert.ok(pdf.includes(Buffer.from("https://karte.ceo-sherpa.com/"))||pdf.length>20000);
+  const {sendResultEmail}=load("lib/v3/result-email.ts");
+  const pdf=Buffer.from("%PDF-1.7\n%%EOF");
   const config={RESEND_API_KEY:"stub",RESEND_FROM_EMAIL:"旧表示名 <from@example.test>",REPLY_TO_EMAIL:"reply@example.test",
     FEEDBACK_BOOKING_URL:"https://meeting.eeasy.jp/jonetsu-pitch/online"};
   const prev=Object.fromEntries(Object.keys(config).map(k=>[k,process.env[k]])),original=global.fetch;
@@ -84,3 +82,4 @@ test("creates a Japanese PDF and attaches only that server-generated result to a
     for(const [key,value] of Object.entries(prev))if(value===undefined)delete process.env[key];else process.env[key]=value;
   }
 });
+
