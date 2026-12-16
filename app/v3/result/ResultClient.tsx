@@ -95,6 +95,6 @@ export default function V3Result(){
       <button className="v3-btn v3-gap" type="button" onClick={generate}>{issue?<RotateCw size={16} aria-hidden/>:null}{issue?"もう一度試す":"診断結果を確認する"}</button>
       <p className="v3-muted v3-small-gap">※結果の表示には1分前後かかる場合がございます。</p>
     </>}
-    <Link className="v3-btn v3-secondary v3-gap" href="/v3/assessment">回答に戻る</Link>
+    <Link className="v3-btn v3-secondary v3-gap" href="/v3/assessment?resume=1">回答に戻る</Link>
   </main>;
 }

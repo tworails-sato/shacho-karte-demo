@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState, useRef } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Check, Save } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, RotateCcw, Save } from "lucide-react";
 import { attributeOptions, sections, commonQuestions, type Attributes, type Question } from "@/lib/v3/questions";
 import { USAGE_TERMS_VERSION, validAnswer, type Draft } from "@/lib/v3/answer-data";
 import { useV3Draft } from "../useV3Draft";
@@ -14,19 +14,38 @@ async function prepare(draft:Draft,signal?:AbortSignal):Promise<Question[]>{
   return (await reply.json()).questions;
 }
 export default function V3Assessment(){
-  const {draft,update,ready,storageError,retry}=useV3Draft();const router=useRouter();const [message,setMessage]=useState("");const [error,setError]=useState("");const heading=useRef<HTMLHeadingElement>(null);
+  return <Suspense fallback={<AssessmentLoading/>}><AssessmentFlow/></Suspense>;
+}
+function AssessmentLoading(){
+  return <main className="v3-main"><p role="status">途中回答を確認しています…</p></main>;
+}
+function AssessmentFlow(){
+  const {draft,update,ready,hasSaved,reset,storageError,retry}=useV3Draft();const router=useRouter();const [message,setMessage]=useState("");const [error,setError]=useState("");const heading=useRef<HTMLHeadingElement>(null);
+  const searchParams=useSearchParams();
+  const [entryChosen,setEntryChosen]=useState(false);
+  const needsChoice=hasSaved&&!entryChosen&&searchParams.get("resume")!=="1";
   const [extras,setExtras]=useState<Question[]|null>(null);
   const [preparing,setPreparing]=useState(false);
   const [termsReview,setTermsReview]=useState(false);
   const agreed=draft.termsVersion===USAGE_TERMS_VERSION;
   const lock=useRef(false);
   useEffect(()=>{
-    if(!ready||!agreed||termsReview||draft.step!==5||extras!==null)return;
+    if(!ready||needsChoice||!agreed||termsReview||draft.step!==5||extras!==null)return;
     const controller=new AbortController();
     prepare(draft,controller.signal).then(setExtras,()=>{if(!controller.signal.aborted)setError("追加設問を確認できませんでした。戻って再試行してください。");});
     return ()=>controller.abort();
-  },[ready,draft,extras,agreed,termsReview]);
-  if(!ready)return <main className="v3-main"><p role="status">途中回答を確認しています…</p></main>;
+  },[ready,needsChoice,draft,extras,agreed,termsReview]);
+  useEffect(()=>{if(ready&&!hasSaved)setEntryChosen(true);},[ready,hasSaved]);
+  if(!ready)return <AssessmentLoading/>;
+  if(needsChoice)return <main className="v3-main v3-narrow v3-assessment">
+    <h1>前回の回答が保存されています</h1>
+    <p className="v3-muted v3-small-gap">最初からやり直すと、このブラウザに保存された回答が削除されます。</p>
+    <div className="v3-row v3-gap">
+      <button type="button" className="v3-btn" onClick={()=>router.replace("/v3/assessment?resume=1",{scroll:false})}>続きから回答 <ArrowRight size={16}/></button>
+      <button type="button" className="v3-btn v3-secondary" onClick={()=>{if(window.confirm("保存された回答を削除して最初からやり直しますか？"))reset();}}><RotateCcw size={16}/>最初からやり直す</button>
+    </div>
+    {storageError&&<p className="v3-warning v3-gap" role="alert">{storageError}</p>}
+  </main>;
   const step=agreed&&!termsReview?draft.step:0;
   const current=step===5?extras??[]:step>0?sections[step-1].questions:[];
   const count=[...commonQuestions,...(extras??[])].filter(q=>validAnswer(q,draft.answers[q.id])).length;
