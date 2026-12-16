@@ -19,7 +19,7 @@ export function captureAttribution():Attribution{
   }catch{return entry;}
 }
 let ephemeralAttempt:string|undefined;
-function funnelAttempt(){
+export function funnelAttempt(){
   const generated=ephemeralAttempt??=crypto.randomUUID();
   try{
     const saved=localStorage.getItem("karte-funnel-attempt");

@@ -9,17 +9,18 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-sans-jp": "^0.4.4",
     "@supabase/supabase-js": "^2.105.4",
-    "html2canvas": "^1.4.1",
-    "jspdf": "^4.2.1",
     "lucide-react": "^1.21.0",
     "next": "^15.3.2",
+    "pdfkit": "^0.21.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^2.15.3"
   },
   "devDependencies": {
     "@types/node": "^22.15.17",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "^19.0.12",
     "@types/react-dom": "^19.0.4",
     "autoprefixer": "^10.4.21",

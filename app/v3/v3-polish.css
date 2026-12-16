@@ -119,8 +119,10 @@
 .v3-dash-next .v3-dash-heading span {color:var(--v3-mint)}
 .v3-dash-next>p {max-width:760px;color:#e3edf2}
 .v3-dash-next>p+p {margin-top:1em}
-.v3-pdf-save {margin-block:24px}
-.v3-pdf-save form {max-width:430px}
+.v3-pdf-save {margin:24px auto 0;max-width:560px;width:100%;padding:20px;border:1px solid #dbe8e8;border-radius:8px;background:#fff}
+.v3-pdf-save form {max-width:430px;margin-inline:auto;text-align:left}
+.v3-pdf-save form .v3-btn {display:flex;margin-inline:auto}
+.v3-dash-topics strong {display:block;margin-bottom:4px}
 .v3-pdf-save>a {display:inline-block;margin-top:8px}
 .v3-watermark {display:flex;gap:8px;justify-content:flex-end;align-items:center;border-top:1px solid #e3ebee;padding-top:10px;margin-top:22px;font-size:11px;color:#425668}
 .v3-dash-meeting-grid {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}

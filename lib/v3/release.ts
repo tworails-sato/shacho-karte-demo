@@ -112,7 +112,7 @@ export async function persistentV3Result(request:NextRequest,e:ScoredEvaluation,
     if(saved.error)throw saved.error;
     const resultData:ResultData={diagnosisId:id,environment:env,completedAt:completed,answers:e.answers,dashboard:report.dashboard,attribution};
     try{
-      if((await saveUsageResult(db,resultData)).created)deferUsage(()=>notifyByEmail("社長カルテ｜診断完了",resultMessage(resultData)));
+      if((await saveUsageResult(db,resultData)).created)deferUsage(()=>notifyByEmail("【社長カルテ】診断が1件完了しました",resultMessage(resultData)));
     }catch{console.warn("v3 anonymous result recording failed");}
     console.info("v3.processing",{id,environment:env,...timing,saveMs:Math.round(performance.now()-saveStarted),serverMs:Math.round(performance.now()-started)+scoringMs});
     return {url:`/v3/result/${id}`,report};

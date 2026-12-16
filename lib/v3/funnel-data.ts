@@ -1,5 +1,5 @@
 export const funnelEvents=["started","answered","meeting_clicked"] as const;
-export type FunnelEvent=typeof funnelEvents[number];
+export type FunnelEvent=(typeof funnelEvents[number])|"result_registered";
 export const attributionKeys=["utm_source","utm_medium","utm_campaign"] as const;
 export type Attribution=Partial<Record<(typeof attributionKeys)[number]|"referrer",string>>;
 

@@ -13,22 +13,22 @@ type Lead={id:string;contact_at:string;contact_json:{companyName:string;name:str
 export default function V3Admin(){
   const [token,setToken]=useState(""),[leads,setLeads]=useState<Lead[]|null>(null),[current,setCurrent]=useState<Lead|null>(null);
   const [error,setError]=useState(""),[busy,setBusy]=useState(false),[page,setPage]=useState(0);
-  async function load(secret:string,number:number,id?:string){
+  async function load(secret:string,number:number,id?:string,delivery?:string){
     setBusy(true);setError("");
     try{
-      const response=await fetch(id?`/api/v3/admin?id=${encodeURIComponent(id)}`:`/api/v3/admin?page=${number}`,{
+      const response=await fetch(delivery?`/api/v3/admin?deliveryDiagnosis=${encodeURIComponent(delivery)}`:id?`/api/v3/admin?id=${encodeURIComponent(id)}`:`/api/v3/admin?page=${number}`,{
         headers:{Authorization:`Bearer ${secret}`},cache:"no-store"});
       const result=await response.json();
       if(!response.ok){setError(result.error);return;}
-      if(id)setCurrent(result.data);else{setPage(number);setLeads(result.data);setCurrent(null);}
+      if(id||delivery)setCurrent(result.data);else{setPage(number);setLeads(result.data);setCurrent(null);}
     }catch{setError("診断データを取得できませんでした。");}
     finally{setBusy(false);}
   }
   return <div className="v3-app v3-admin"><section className="v3-main v3-admin-controls">
     <Link className="v3-btn v3-secondary" href="/admin">管理画面に戻る</Link><h1 className="v3-space">社長カルテ 面談希望</h1>
-    {!leads?<form className="v3-gap" onSubmit={e=>{e.preventDefault();void load(token,0);}}>
+    {!leads?<form className="v3-gap" onSubmit={e=>{e.preventDefault();const delivery=new URLSearchParams(window.location.search).get("deliveryDiagnosis");void load(token,0,undefined,delivery??undefined);}}>
       <label>管理用トークン<input type="password" className="v3-field" required value={token} autoComplete="off" onChange={e=>setToken(e.target.value)}/></label>
-      <button disabled={busy} className="v3-btn v3-gap">面談希望・経営実学を開く</button>
+      <button disabled={busy} className="v3-btn v3-gap">管理用トークンで開く</button>
     </form>:<>
       <KnowledgeLibrary token={token}/>
       <div className="v3-row v3-gap">

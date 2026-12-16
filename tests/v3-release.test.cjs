@@ -148,7 +148,7 @@ test("persistent flow reserves once, serves the saved result and isolates report
   const section=text=>({text,analysisIds:["fact"]});
   const insight={...section("確認する論点"),title:"確認の手がかり",resultIds:["theme:profitability","theme:market"]};
   const draft={claims:[{id:"fact",kind:"A",summary:"回答の内容",evidenceIds:["q5"],knowledgeIds:[],counterIds:[]}],profile:section("人物像"),
-    nextStep:{theme:"conversion",answerIds:["q5","q7"],opening:"商談の受注率を上げるのが一手になりそうです。",hypothesis:"商談の進め方が成果を左右しているかもしれません。",dilemma:"どこを変えるかという迷いはありませんか。",action:"直近の商談で相手に聞かれたことを書き出してみてください。"},
+    nextStep:{theme:"conversion",answerIds:["q5","q7"],opening:"商談の受注率を上げるのが一手になりそうです。",answerTexts:["売上をもう一段伸ばしたい","お客さまとの関係づくりは自分が担ってきた"],dilemma:"どこを変えるかという迷いはありませんか。"},
     summary:Object.fromEntries(["strength","challenge","priority","overview"].map(k=>[k,section(k)])),advice:null,
     powers:Object.fromEntries(["business","market","organization","management"].map(k=>[k,section("観測した傾向")])),
     strengths:[insight],cautions:[insight],blindSpot:null,topics:[section("面談論点1"),section("面談論点2")]};
@@ -204,7 +204,7 @@ test("persistent flow reserves once, serves the saved result and isolates report
     assert.equal(usage.contact_json,undefined);
     assert.equal(usage.attributes,undefined);
     assert.deepEqual(usage.attribution,{utm_source:"newsletter",referrer:"example.org"});
-    assert.equal(usage.next_step_text.split("\n\n").length,2);
+    assert.equal(usage.next_step_text.split("\n\n").length,1);
     assert.ok(Date.parse(stored.scores_json.usageTerms.recordedAt));
     assert.deepEqual(await POST(ownerRequest("lookup")).then(r=>r.json()),{resultUrl:`/v3/result/${id}`});
     assert.deepEqual(await release.persistentV3Result(request,e,token,true),{url:`/v3/result/${id}`});

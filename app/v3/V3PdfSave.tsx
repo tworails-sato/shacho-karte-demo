@@ -1,42 +1,33 @@
 "use client";
 import {useRef,useState} from "react";
-import {Download} from "lucide-react";
+import {Mail} from "lucide-react";
+import {funnelAttempt} from "./usage-client";
 
 export default function V3PdfSave({diagnosisId}:{diagnosisId:string}){
-  const panel=useRef<HTMLDetailsElement>(null),running=useRef(false);
-  const [registered,setRegistered]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
-  return <details className="v3-pdf-save" ref={panel} data-html2canvas-ignore>
-    <summary className="v3-btn v3-secondary"><Download size={18} aria-hidden/>結果をPDFで保存する</summary>
-    <form className="v3-gap" onSubmit={async e=>{
+  const running=useRef(false);
+  const [sent,setSent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  return <section className="v3-pdf-save" aria-labelledby="v3-result-email-title">
+    <h3 id="v3-result-email-title">まずは結果を手元に残したい方へ</h3>
+    <p>お名前とメールアドレスをご入力いただくと、診断結果をPDFでお届けします。</p>
+    {sent?<p role="status" className="v3-gap">診断結果のメール送信を受け付けました。受信トレイをご確認ください。</p>:<form className="v3-gap" onSubmit={async e=>{
       e.preventDefault();
       if(running.current)return;
       const fields=new FormData(e.currentTarget);
       running.current=true;setBusy(true);setError("");
-      let saved=registered;
       try{
-        if(!saved){
-          const response=await fetch("/api/v3/pdf-lead",{method:"POST",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({id:diagnosisId,email:fields.get("email"),companyName:fields.get("company")})});
-          if(!response.ok){
-            const data=await response.json().catch(()=>null);
-            setError(data?.error??"登録できませんでした。");return;
-          }
-          setRegistered(true);saved=true;
-        }
-        const report=panel.current?.closest<HTMLElement>("main");
-        if(!report)throw new Error("Missing report");
-        const {downloadReportPdf}=await import("./report-pdf");
-        await downloadReportPdf(report);
-      }catch{setError(saved?"PDFを作成できませんでした。もう一度お試しください。":"登録できませんでした。");}
+        const response=await fetch("/api/v3/pdf-lead",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({id:diagnosisId,email:fields.get("email"),name:fields.get("name"),attempt:funnelAttempt()})});
+        const data=await response.json().catch(()=>null);
+        if(!response.ok||!data?.ok){setError(data?.error??"登録できませんでした。");return;}
+        setSent(true);
+      }catch{setError("通信に失敗しました。同じメールアドレスでもう一度お試しください。");}
       finally{running.current=false;setBusy(false);}
     }}>
-      {!registered&&<>
-        <label className="block v3-small-gap">メールアドレス<input className="v3-field" name="email" type="email" autoComplete="email" maxLength={254} required/></label>
-        <label className="block v3-small-gap">会社名<input className="v3-field" name="company" autoComplete="organization" maxLength={100} required/></label>
-      </>}
-      <button className="v3-btn v3-small-gap" type="submit" disabled={busy}>{busy?"準備中…":registered?"PDFをダウンロード":"登録してPDFをダウンロード"}</button>
+      <label className="block v3-small-gap">お名前<input className="v3-field" name="name" autoComplete="name" maxLength={100} required/></label>
+      <label className="block v3-small-gap">メールアドレス<input className="v3-field" name="email" type="email" autoComplete="email" maxLength={254} required/></label>
+      <button className="v3-btn v3-secondary v3-small-gap" type="submit" disabled={busy}><Mail size={18} aria-hidden/>{busy?"送信中…":"結果をメールで受け取る"}</button>
       {error&&<p className="v3-error" role="alert">{error}</p>}
-    </form>
+    </form>}
     <a className="v3-muted underline" href="/v3/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>
-  </details>;
+  </section>;
 }
