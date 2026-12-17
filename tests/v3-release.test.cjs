@@ -106,32 +106,53 @@ test("migration scopes reservations and limits to an environment and revokes ano
   assert.match(sql,/revoke all on public\.v3_diagnoses from public,anon,authenticated/);
   assert.match(sql,/to service_role/);
 });
-test("admin exposes company attributes only on the authorized, environment-scoped detail route",async()=>{
+test("admin tracks anonymous, PDF and meeting activity once per diagnosis and protects saved answers",async()=>{
   const {GET}=load("app/api/v3/admin/route.ts"), originalFetch=global.fetch;
   const config={V3_ENABLED:"1",V3_ADMIN_TOKEN:"admin-test-secret".repeat(3),VERCEL_ENV:"preview",
-    NEXT_PUBLIC_SUPABASE_URL:"https://db.test",SUPABASE_SERVICE_ROLE_KEY:"test-only"};
+    NEXT_PUBLIC_SUPABASE_URL:"https://db.test",SUPABASE_SERVICE_ROLE_KEY:"test-only",V3_IP_HASH_SECRET:"test-only-secret".repeat(4)};
   const old=Object.fromEntries(Object.keys(config).map(k=>[k,process.env[k]]));
   Object.assign(process.env,config);
   const id="e9389cba-3971-4505-90ba-a4281b7b1070",calls=[];
+  const {usageResultId}=load("lib/v3/usage.ts");
+  const pdfId=id.replace(/70$/,"71"),meetingId=id.replace(/70$/,"72"),bothId=id.replace(/70$/,"73");
+  const pdf={result_id:usageResultId("preview",pdfId),created_at:"2026-12-17T00:00:00Z",delivery_sent_at:null,email:"test@example.test",recipient_name:"PDF Name",company_name:null};
+  const make=(id,status="complete",meeting=false)=>({id,status,created_at:"2026-12-17T00:00:00Z",completed_at:null,contact_at:meeting?"2026-12-17T00:00:00Z":null,
+    contact_json:meeting?{companyName:"Meeting Co",name:"Meeting Name",email:"meeting@example.test"}:null,attributes_json:{revenue:"1〜2億円未満"}});
+  const rows=[make(id),make(pdfId),make(meetingId,"complete",true),make(bothId,"complete",true),make(id.replace(/70$/,"74"),"failed")];
   const base="https://preview.example.test/api/v3/admin";
   const request=(query,authorized)=>new NextRequest(base+query,{headers:authorized?{authorization:`Bearer ${config.V3_ADMIN_TOKEN}`}:{}});
   global.fetch=async input=>{
     const url=new URL(input);calls.push(url);
-    return Response.json(url.searchParams.has("id")?[{id,attributes_json:{revenue:"1〜2億円未満"}}]:[]);
+    if(url.pathname.endsWith("karte_leads")){
+      if(url.searchParams.get("result_id").startsWith("eq."))return Response.json(null);
+      return Response.json([pdf,{...pdf,result_id:usageResultId("preview",bothId),delivery_sent_at:pdf.created_at}]);
+    }
+    return Response.json(url.searchParams.has("id")?{...rows[0],question_version:load("lib/v3/questions.ts").V3_VERSION,answers_json:{q20:"1"},result_json:{dashboard:{}}}:rows);
   };
   try{
     assert.equal((await GET(request(`?id=${id}`,false))).status,401);
     assert.equal(calls.length,0);
-    const list=await GET(request("",true));
+    const list=await GET(request("?from=2026-12-17&to=2026-12-17",true));
     assert.equal(list.status,200);
-    assert.doesNotMatch(calls[0].searchParams.get("select"),/attributes_json|result_json/);
+    const body=await list.json();
+    assert.deepEqual(body.summary,{executed:5,completed:4,pdfRegistered:2,meetingRegistered:2});
+    assert.equal(body.total,5);
+    assert.equal(body.data.find(row=>row.id===pdfId).pdf.delivery_sent_at,null);
+    assert.equal(body.data.find(row=>row.id===meetingId).pdf,null);
+    assert.doesNotMatch(calls[0].searchParams.get("select"),/owner_hash|result_json|answers_json/);
+    assert.deepEqual(calls[0].searchParams.getAll("created_at"),["gte.2026-12-16T15:00:00.000Z","lt.2026-12-17T15:00:00.000Z"]);
     const detail=await GET(request(`?id=${id}`,true));
     assert.equal(detail.headers.get("cache-control"),"no-store");
-    assert.deepEqual((await detail.json()).data.attributes_json,{revenue:"1〜2億円未満"});
-    assert.equal(calls[1].searchParams.get("environment"),"eq.preview");
-    assert.equal(calls[1].searchParams.get("status"),"eq.complete");
-    assert.equal(calls[1].searchParams.get("contact_at"),"not.is.null");
-    assert.match(calls[1].searchParams.get("select"),/attributes_json/);
+    const detailBody=(await detail.json()).data;
+    assert.deepEqual(detailBody.attributes_json,{revenue:"1〜2億円未満"});
+    assert.equal(detailBody.answers[0].id,"q20");
+    assert.equal(detailBody.contact_at,null);
+    assert.equal(calls[2].searchParams.get("environment"),"eq.preview");
+    assert.match(calls[2].searchParams.get("select"),/attributes_json,question_version,answers_json,result_json/);
+    const search=await GET(request(`?filter=pdf&q=${encodeURIComponent(`https://karte.ceo-sherpa.com/v3/result/${bothId}`)}`,true));
+    assert.deepEqual((await search.json()).data.map(row=>row.id),[bothId]);
+    const only=await GET(request("?filter=diagnosis",true));
+    assert.equal((await only.json()).total,2);
   }finally{
     global.fetch=originalFetch;
     for(const [key,value] of Object.entries(old))if(value===undefined)delete process.env[key];else process.env[key]=value;

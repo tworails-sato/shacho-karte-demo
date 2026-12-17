@@ -1,0 +1,30 @@
+.v3-admin .v3-admin-shell{max-width:1536px}
+.v3-admin-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.v3-admin-top h1{margin:0;font-size:30px}
+.v3-admin-top h2{margin:0;font-size:20px}
+.v3-admin-top small{margin-left:8px;color:var(--v3-muted);font-size:13px}
+.v3-admin-login{display:grid;max-width:360px;gap:12px;margin-top:24px}
+.v3-admin-login label,.v3-admin-filters label{display:grid;gap:4px;font-size:13px;font-weight:700;min-width:0}
+.v3-admin-tabs{display:flex;gap:12px;border-bottom:1px solid var(--v3-line);margin:20px 0}
+.v3-admin-tabs button{padding:10px 16px;border-bottom:3px solid transparent;color:var(--v3-muted);font-weight:700}
+.v3-admin-tabs button[aria-pressed="true"]{border-color:#168477;color:#11665e}
+.v3-admin-kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:0}
+.v3-admin-kpis div{padding:12px;background:#fff;border:1px solid var(--v3-line);border-radius:6px}
+.v3-admin-kpis dt{color:var(--v3-muted);font-size:13px}
+.v3-admin-kpis dd{margin-top:3px;font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}
+.v3-admin-caption{font-size:13px;margin:8px 0 14px}
+.v3-admin-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(180px,2fr) auto auto;gap:10px;align-items:end;margin:18px 0 22px}
+.v3-admin-filters .v3-field{width:100%;margin:0}
+.v3-admin-table .v3-table{min-width:1320px}
+.v3-admin-table th,.v3-admin-table td{padding:9px 10px}
+.v3-admin-table th,.v3-admin-table code,.v3-admin-status{white-space:nowrap}
+.v3-admin-table .v3-btn{min-height:34px;padding:5px 10px;font-size:13px}
+.v3-admin-status{display:inline-block;padding:3px 8px;border-radius:5px;background:#edf2f5;color:#435a68;font-size:12px;font-weight:700}
+.v3-admin-status[data-status="complete"]{background:#e5f5ee;color:#146343}
+.v3-admin-status[data-status="failed"]{background:#faebea;color:#9a322c}
+.v3-admin-detail{border-top:1px solid var(--v3-line);margin-top:26px;padding-top:18px}
+.v3-admin-answers>div{padding:8px 0;border-bottom:1px solid var(--v3-line)}
+.v3-admin-answers dt{font-weight:700}
+@media (max-width:1000px){.v3-admin-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.v3-admin-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.v3-admin-kpis,.v3-admin-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.v3-admin-filters label:nth-child(4){grid-column:1/-1}.v3-admin-top h1{font-size:24px}}
+
