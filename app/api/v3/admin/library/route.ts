@@ -1,13 +1,14 @@
 import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
-import {v3AdminAuthorized,v3Db,v3Enabled,v3Environment} from "@/lib/v3/release";
+import {v3Db,v3Enabled,v3Environment} from "@/lib/v3/release";
+import {verifyV3Admin} from "@/lib/v3/admin-auth";
 import {caseLabels,knowledgeLabels,kinds,states,type Entry} from "@/lib/v3/library-fields";
 import {seedLibrary,related} from "@/lib/v3/library";
 import {registry} from "@/lib/v3/knowledge-registry";
 const json=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"no-store"}});
-const auth=(r:NextRequest)=>!v3Enabled()?json({error:"利用できません"},404):!v3AdminAuthorized(r.headers.get("authorization"))?json({error:"管理用トークンを確認してください"},401):null;
+const auth=async(r:NextRequest)=>!v3Enabled()?json({error:"利用できません"},404):!await verifyV3Admin(r)?json({error:"管理画面にログインしてください"},401):null;
 export async function GET(r:NextRequest){
-  const denied=auth(r);if(denied)return denied;
+  const denied=await auth(r);if(denied)return denied;
   const id=r.nextUrl.searchParams.get("id");
   try{
     const db=v3Db(),env=v3Environment();
@@ -17,7 +18,7 @@ export async function GET(r:NextRequest){
   }catch{return json({error:"実学を取得できません。移行SQLと接続先を確認してください。"},503);}
 }
 export async function POST(r:NextRequest){
-  const denied=auth(r);if(denied)return denied;
+  const denied=await auth(r);if(denied)return denied;
   if(r.headers.get("origin")!==r.nextUrl.origin)return json({error:"Origin mismatch"},403);
   try{
     const raw=await r.text();if(raw.length>48000)return json({error:"入力が長すぎます"},413);
@@ -45,3 +46,4 @@ export async function POST(r:NextRequest){
     if(error)throw error;return json({ok:true,id});
   }catch{return json({error:"保存できませんでした。内容・移行状況をご確認ください"},503);}
 }
+

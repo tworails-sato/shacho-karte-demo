@@ -17,34 +17,81 @@ const rate=(n:number,d:number)=>d?`${new Intl.NumberFormat("ja-JP",{maximumFract
 
 function Status({row}:{row:AdminRow}){return <span className="v3-admin-status" data-status={row.status}>{labels[row.status]}</span>;}
 
+class AdminRequestError extends Error{constructor(message:string,readonly status:number){super(message);}}
+async function readAdmin(params:URLSearchParams,token="",signal?:AbortSignal){
+  const res=await fetch(`/api/v3/admin?${params}`,{headers:token?{Authorization:`Bearer ${token}`}:{},cache:"no-store",signal});
+  const result=await res.json();
+  if(!res.ok)throw new AdminRequestError(result.error,res.status);
+  return result;
+}
+const linkedDiagnosis=()=>new URLSearchParams(window.location.search).get("deliveryDiagnosis");
+
 export default function V3Admin(){
   const [token,setToken]=useState(""),[list,setList]=useState<AdminList|null>(null),[current,setCurrent]=useState<AdminDetail|null>(null);
   const [form,setForm]=useState(blank),[applied,setApplied]=useState(blank);
   const [tab,setTab]=useState<"people"|"knowledge">("people");
   const [error,setError]=useState(""),[busy,setBusy]=useState(false);
+  const [checking,setChecking]=useState(true);
+  const [legacy,setLegacy]=useState(false);
   const detailHeading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{if(current)detailHeading.current?.focus();},[current]);
-  async function read(params:URLSearchParams){
-    const res=await fetch(`/api/v3/admin?${params}`,{headers:{Authorization:`Bearer ${token}`},cache:"no-store"});
-    const result=await res.json();
-    if(!res.ok)throw new Error(result.error);
-    return result;
+  useEffect(()=>{
+    const controller=new AbortController();
+    (async()=>{
+      try{
+        const first=await readAdmin(new URLSearchParams(),"",controller.signal);
+        if(controller.signal.aborted)return;
+        setList(first);
+        const id=linkedDiagnosis();
+        if(id)setCurrent((await readAdmin(new URLSearchParams({id}),"",controller.signal)).data);
+      }catch(e){if(!controller.signal.aborted&&!(e instanceof AdminRequestError&&e.status===401))setError("管理画面を読み込めませんでした。");}
+      finally{if(!controller.signal.aborted)setChecking(false);}
+    })();
+    return ()=>controller.abort();
+  },[]);
+  function handleError(e:unknown){
+    if(e instanceof AdminRequestError&&e.status===401){setList(null);setCurrent(null);setToken("");}
+    setError(e instanceof Error?e.message:"診断データを取得できませんでした。");
   }
   async function load(filters=applied,page=0,id?:string){
     if(busy)return;
     setBusy(true);setError("");
     try{
-      const next=await read(new URLSearchParams({...filters,page:String(page)})) as AdminList;
+      const next=await readAdmin(new URLSearchParams({...filters,page:String(page)}),token) as AdminList;
       setList(next);setApplied(filters);setCurrent(null);
-      if(id)setCurrent((await read(new URLSearchParams({id}))).data);
-    }catch(e){setError(e instanceof Error?e.message:"診断データを取得できませんでした。");}
+      if(id)setCurrent((await readAdmin(new URLSearchParams({id}),token)).data);
+    }catch(e){handleError(e);}
     finally{setBusy(false);}
   }
   async function show(id:string){
     if(busy)return;
     setBusy(true);setError("");setCurrent(null);
-    try{setCurrent((await read(new URLSearchParams({id}))).data);}
-    catch(e){setError(e instanceof Error?e.message:"診断データを取得できませんでした。");}
+    try{setCurrent((await readAdmin(new URLSearchParams({id}),token)).data);}
+    catch(e){handleError(e);}
+    finally{setBusy(false);}
+  }
+  async function login(form:HTMLFormElement){
+    if(busy)return;
+    const fields=new FormData(form);
+    setBusy(true);setError("");
+    try{
+      const res=await fetch("/api/v3/admin/session",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({email:fields.get("email"),password:fields.get("password")})});
+      form.reset();
+      if(!res.ok)throw new Error((await res.json()).error);
+      setToken("");setList(await readAdmin(new URLSearchParams()));setForm(blank);setApplied(blank);setTab("people");
+      const id=linkedDiagnosis();
+      setCurrent(id?(await readAdmin(new URLSearchParams({id}))).data:null);
+    }catch(e){handleError(e);}
+    finally{setBusy(false);}
+  }
+  async function logout(){
+    setBusy(true);setError("");
+    try{
+      const res=await fetch("/api/v3/admin/session",{method:"DELETE"});
+      if(!res.ok)throw new Error("ログアウトできませんでした。もう一度お試しください。");
+      setToken("");setList(null);setCurrent(null);setForm(blank);setApplied(blank);setTab("people");setLegacy(false);
+    }catch{setError("ログアウトできませんでした。もう一度お試しください。");}
     finally{setBusy(false);}
   }
   const s=list?.summary;
@@ -53,16 +100,23 @@ export default function V3Admin(){
     ["面談申込数",s.meetingRegistered],["面談申込率",rate(s.meetingRegistered,s.completed)]]:[];
 
   return <div className="v3-app v3-admin"><section className="v3-main v3-admin-controls v3-admin-shell">
-    <div className="v3-admin-top"><h1>社長カルテ V3 管理</h1>{list&&<button type="button" className="v3-btn v3-secondary" disabled={busy} onClick={()=>{setToken("");setList(null);setCurrent(null);setForm(blank);setApplied(blank);setTab("people");setError("");}}>閉じる</button>}</div>
-    {!list?<form className="v3-admin-login" onSubmit={e=>{e.preventDefault();const id=new URLSearchParams(window.location.search).get("deliveryDiagnosis");void load(blank,0,id??undefined);}}>
-      <label>管理用トークン<input type="password" className="v3-field" required value={token} autoComplete="off" onChange={e=>setToken(e.target.value)}/></label>
-      <button disabled={busy} className="v3-btn">管理用トークンで開く</button>
-    </form>:<>
+    <div className="v3-admin-top"><h1>社長カルテ V3 管理</h1>{list&&<button type="button" className="v3-btn v3-secondary" disabled={busy} onClick={()=>void logout()}>ログアウト</button>}</div>
+    {checking?<p className="v3-gap" role="status">ログイン状態を確認中…</p>:!list?<>
+      {legacy?<form className="v3-admin-login" onSubmit={e=>{e.preventDefault();void load(blank,0,linkedDiagnosis()??undefined);}}>
+        <label>管理用トークン<input type="password" className="v3-field" required value={token} autoComplete="off" onChange={e=>setToken(e.target.value)}/></label>
+        <button disabled={busy} className="v3-btn">管理用トークンで開く</button>
+      </form>:<form className="v3-admin-login" onSubmit={e=>{e.preventDefault();void login(e.currentTarget);}}>
+        <label>メールアドレス<input name="email" type="email" className="v3-field" required autoComplete="username" maxLength={254}/></label>
+        <label>パスワード<input name="password" type="password" className="v3-field" required autoComplete="current-password" maxLength={256}/></label>
+        <button disabled={busy} className="v3-btn">ログイン</button>
+      </form>}
+      <button type="button" className="v3-btn v3-secondary v3-gap" disabled={busy} onClick={()=>{setLegacy(!legacy);setToken("");setError("");}}>{legacy?"メールでログイン":"従来のトークンで開く"}</button>
+    </>:<>
       <nav aria-label="管理機能" className="v3-admin-tabs">
         <button type="button" aria-pressed={tab==="people"} onClick={()=>setTab("people")}>受検者管理</button>
         <button type="button" aria-pressed={tab==="knowledge"} onClick={()=>setTab("knowledge")}>経営実学</button>
       </nav>
-      {tab==="knowledge"?<KnowledgeLibrary token={token}/>:<>
+      {tab==="knowledge"?<KnowledgeLibrary token={token} onUnauthorized={()=>handleError(new AdminRequestError("ログインし直してください。",401))}/>:<>
         <dl className="v3-admin-kpis">{metrics.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{typeof value==="number"?value.toLocaleString("ja-JP"):value}</dd></div>)}</dl>
         <p className="v3-muted v3-admin-caption">日本時間の診断受付日で集計。実行数は保存済みの受付記録に基づき、受付前の拒否や記録されていない過去の実行・失敗は含みません。PDF・面談の登録率は正常完了数が分母です。</p>
         <form className="v3-admin-filters" onSubmit={e=>{e.preventDefault();const q=form.q.trim(),id=diagnosisSearch(q);const next=id?{...blank,q:id}:form;setForm(next);void load(next);}}>

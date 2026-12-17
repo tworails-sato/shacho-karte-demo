@@ -1,5 +1,6 @@
 import { NextRequest,NextResponse } from "next/server";
-import { isV3Id,v3AdminAuthorized,v3Db,v3Enabled,v3Environment } from "@/lib/v3/release";
+import { isV3Id,v3Db,v3Enabled,v3Environment } from "@/lib/v3/release";
+import { verifyV3Admin } from "@/lib/v3/admin-auth";
 import { usageResultId } from "@/lib/v3/usage";
 import { adminDate,adminFilters,adminPageSize,adminRow,matchesAdminRow,type AdminFilter,type AdminRow,type DiagnosisRow,type PdfLead } from "@/lib/v3/admin-data";
 import { additionalDefinitions } from "@/lib/v3/answer-data";
@@ -13,7 +14,7 @@ const questions=new Map([...commonQuestions,...additionalDefinitions].map(q=>[q.
 
 export async function GET(request:NextRequest){
   if(!v3Enabled())return json({error:"Not found"},404);
-  if(!v3AdminAuthorized(request.headers.get("authorization")))return json({error:"管理用トークンを確認してください。"},401);
+  if(!await verifyV3Admin(request))return json({error:"管理画面にログインしてください。"},401);
   const params=request.nextUrl.searchParams;
   const id=params.get("id")??params.get("deliveryDiagnosis");
   const page=Number(params.get("page")??"0"),filter=params.get("filter")??"all",search=(params.get("q")??"").trim();

@@ -2,11 +2,12 @@
 import {useState} from "react";
 import {caseLabels,knowledgeLabels,kinds,states,type Entry} from "@/lib/v3/library-fields";
 type Revision=Entry&{original?:unknown};
-export default function KnowledgeLibrary({token}:{token:string}){
+export default function KnowledgeLibrary({token,onUnauthorized}:{token:string;onUnauthorized:()=>void}){
   const [rows,list]=useState<Entry[]>([]),[entry,edit]=useState<Entry|null>(null),[history,versions]=useState<Revision[]>([]);
   const [filter,category]=useState(""),[search,query]=useState(""),[error,message]=useState(""),[busy,working]=useState(false),[checked,review]=useState(false),[loaded,ready]=useState(false);
   async function request(id?:string,body?:unknown){
-    const res=await fetch("/api/v3/admin/library"+(id?"?id="+encodeURIComponent(id):""),{headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,cache:"no-store"});
+    const res=await fetch("/api/v3/admin/library"+(id?"?id="+encodeURIComponent(id):""),{headers:{...(token?{Authorization:"Bearer "+token}:{}),"Content-Type":"application/json"},method:body?"POST":"GET",body:body?JSON.stringify(body):undefined,cache:"no-store"});
+    if(res.status===401)onUnauthorized();
     const data=await res.json();if(!res.ok)throw new Error(data.error);return data;
   }
   async function run(fn:()=>Promise<void>){working(true);message("");try{await fn();}catch(e){message(e instanceof Error?e.message:"処理できませんでした");}finally{working(false);}}
@@ -31,3 +32,4 @@ export default function KnowledgeLibrary({token}:{token:string}){
       </form>}
     </>}{error&&<p role="status">{error}</p>}</section>;
 }
+
